@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Munder Difflin — @HumanStoryClips AI Agent Command Center</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & IBM Plex Mono for nostalgic corporate office vibe -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['IBM Plex Mono', 'monospace'],
+          },
+          colors: {
+            paper: '#f8f6f0',
+            paperDark: '#efeCE2',
+            officeNavy: '#1e3a8a',
+            officeSlate: '#334155',
+            charcoal: '#1e293b',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #f8f6f0;
+      color: #1e293b;
+    }
+    .paper-card {
+      background-color: #ffffff;
+      border: 1px solid #dcd7c9;
+      box-shadow: 0 2px 6px rgba(30, 41, 59, 0.05);
+    }
+    .office-stamp {
+      border: 2px solid currentColor;
+      transform: rotate(-2deg);
+    }
+    /* Custom scrollbar for clean corporate feel */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #efeCE2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Toast Notification (Replaces alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-3 text-sm font-medium">
+      <span id="toast-icon" class="text-emerald-400 text-base">✓</span>
+      <span id="toast-message">Copied to clipboard!</span>
+    </div>
+  </div>
+
+  <!-- Top Corporate Branch Header -->
+  <header class="bg-slate-900 text-white border-b-4 border-blue-700 sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Dunder/Munder style corporate badge -->
+        <div class="bg-blue-700 text-white font-mono font-bold px-3 py-1.5 rounded-lg border border-blue-400 text-xs sm:text-sm tracking-wider uppercase shadow-inner">
+          MUNDER DIFFLIN
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">
+              @HumanStoryClips <span class="text-blue-300 font-normal hidden sm:inline">| Scranton-Manila YTA Branch</span>
+            </h1>
+            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+              $0 BUDGET MODE
+            </span>
+          </div>
+          <p class="text-xs text-slate-300">Zero-cost AI Staff &amp; CapCut Free Shorts Automation Desk</p>
+        </div>
+      </div>
+
+      <!-- Monetization Progress Bar & Streak -->
+      <div class="flex flex-wrap items-center gap-3 bg-slate-800/90 px-3.5 py-2 rounded-xl border border-slate-700">
+        <div class="flex flex-col min-w-[160px] sm:min-w-[210px]">
+          <div class="flex justify-between text-[11px] font-mono text-slate-300 mb-1">
+            <span>MONETIZATION GOAL</span>
+            <span id="goal-label" class="text-amber-300 font-semibold">0 / 1,000 Subs</span>
+          </div>
+          <div class="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
+            <div id="goal-bar" class="bg-gradient-to-r from-blue-500 to-emerald-400 h-full transition-all duration-500" style="width: 8%;"></div>
+          </div>
+        </div>
+        <button onclick="openRoadmapModal()" class="text-xs bg-blue-600 hover:bg-blue-500 text-white font-semibold px-3 py-1.5 rounded-lg transition shadow-sm flex items-center gap-1.5">
+          <span>📋</span>
+          <span>Free Tools &amp; Tracker</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Encouraging Regional Manager Memo Banner -->
+    <section class="paper-card rounded-2xl p-4 sm:p-5 border-l-4 border-l-blue-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2">
+          <span class="font-mono text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-50 text-blue-900 border border-blue-200">
+            MEMO FROM REGIONAL MANAGER
+          </span>
+          <span class="text-xs text-slate-500 font-mono" id="today-date"></span>
+        </div>
+        <p class="text-sm sm:text-base text-slate-800 font-medium leading-relaxed">
+          "You don't need expensive AI tools or pro editing skills to build a monetized channel. One 45-second human story a day is enough to change everything. Type a topic below—your team is clocked in and ready."
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="text-right hidden md:block">
+          <div class="text-[11px] font-mono text-slate-500 uppercase">Shorts Published</div>
+          <div class="text-lg font-extrabold text-slate-900"><span id="shorts-count">0</span> <span class="text-xs font-normal text-slate-500">clips</span></div>
+        </div>
+        <button onclick="incrementShortsCount()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition active:scale-95">
+          + Log 1 Posted Short
+        </button>
+      </div>
+    </section>
+
+    <!-- Command Input Console -->
+    <section class="paper-card rounded-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span>🎬</span> Step 1: Assign a Story or Podcast Topic to Your AI Staff
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Struggling to find clips? Pick a proven viral human-story preset below or type any guest/theme.
+          </p>
+        </div>
+        <span class="font-mono text-xs text-slate-500 bg-paperDark px-2.5 py-1 rounded-lg border border-stone-300 self-start">
+          100% Free &bull; Instant Generation
+        </span>
+      </div>
+
+      <!-- Topic Input & Run Button -->
+      <div class="flex flex-col md:flex-row gap-3">
+        <input
+          id="topic-input"
+          type="text"
+          value="Joe Rogan & guest talking about overcoming rock bottom and starting over"
+          placeholder="e.g., Theo Von emotional childhood story, Keanu Reeves kindness interview, Stoic advice..."
+          class="flex-1 px-4 py-3 rounded-xl border border-slate-300 bg-paper focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-700 text-sm sm:text-base text-slate-900 font-medium shadow-inner"
+        />
+        <button
+          id="run-agents-btn"
+          onclick="runAllAgents()"
+          class="px-6 py-3 rounded-xl bg-blue-800 hover:bg-blue-900 text-white font-bold text-sm sm:text-base shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 shrink-0 active:scale-98"
+        >
+          <span>⚡</span>
+          <span>Run All 4 AI Agents</span>
+        </button>
+      </div>
+
+      <!-- Quick Viral Presets for @HumanStoryClips -->
+      <div class="pt-1">
+        <div class="text-xs font-mono text-slate-500 uppercase mb-2">One-Click Viral Niches (High Retention for @HumanStoryClips):</div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="setTopicPreset('Starting over in life after losing everything — raw podcast confession')" class="text-xs px-3 py-1.5 rounded-lg bg-paperDark hover:bg-blue-50 text-slate-800 hover:text-blue-900 border border-stone-300 hover:border-blue-300 font-medium transition">
+            🔥 Starting Over After Rock Bottom
+          </button>
+          <button onclick="setTopicPreset('Unbelievable true survival story told on a podcast interview')" class="text-xs px-3 py-1.5 rounded-lg bg-paperDark hover:bg-blue-50 text-slate-800 hover:text-blue-900 border border-stone-300 hover:border-blue-300 font-medium transition">
+            🏔️ True Survival &amp; Resilience
+          </button>
+          <button onclick="setTopicPreset('A father giving life-changing advice to his younger self')" class="text-xs px-3 py-1.5 rounded-lg bg-paperDark hover:bg-blue-50 text-slate-800 hover:text-blue-900 border border-stone-300 hover:border-blue-300 font-medium transition">
+            ❤️ Emotional Father/Family Advice
+          </button>
+          <button onclick="setTopicPreset('Ordinary person who made a split-second decision that saved a life')" class="text-xs px-3 py-1.5 rounded-lg bg-paperDark hover:bg-blue-50 text-slate-800 hover:text-blue-900 border border-stone-300 hover:border-blue-300 font-medium transition">
+            🦸 Everyday Hero Split-Second Choice
+          </button>
+          <button onclick="setTopicPreset('Funny yet deeply relatable story about being broke in your 20s and 30s')" class="text-xs px-3 py-1.5 rounded-lg bg-paperDark hover:bg-blue-50 text-slate-800 hover:text-blue-900 border border-stone-300 hover:border-blue-300 font-medium transition">
+            😂 Relatable Broke &amp; Hustle Humor
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Staff Roster (4 AI Agents) -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Agent 1: Dwight -->
+      <div id="agent-card-dwight" onclick="selectTab('research')" class="paper-card rounded-2xl p-4 cursor-pointer transition hover:border-blue-600 ring-2 ring-blue-700">
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-xl">
+              🕵️‍♂️
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">Dwight S.</h3>
+              <p class="text-[11px] text-slate-500 font-medium">Head of Clip Research</p>
+            </div>
+          </div>
+          <span id="status-dwight" class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+            READY
+          </span>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Finds exact YouTube search phrases &amp; emotional 45-second moments so you never waste hours scrolling.
+        </p>
+      </div>
+
+      <!-- Agent 2: Jim -->
+      <div id="agent-card-jim" onclick="selectTab('script')" class="paper-card rounded-2xl p-4 cursor-pointer transition hover:border-blue-600">
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-blue-100 border border-blue-300 flex items-center justify-center text-xl">
+              ✍️
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">Jim H.</h3>
+              <p class="text-[11px] text-slate-500 font-medium">3-Sec Hook Writer</p>
+            </div>
+          </div>
+          <span id="status-jim" class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+            READY
+          </span>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Writes scroll-stopping top-banner hooks &amp; loop endings that keep viewers watching twice.
+        </p>
+      </div>
+
+      <!-- Agent 3: Pam -->
+      <div id="agent-card-pam" onclick="selectTab('capcut')" class="paper-card rounded-2xl p-4 cursor-pointer transition hover:border-blue-600">
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-rose-100 border border-rose-300 flex items-center justify-center text-xl">
+              ✂️
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">Pam B.</h3>
+              <p class="text-[11px] text-slate-500 font-medium">CapCut Free Producer</p>
+            </div>
+          </div>
+          <span id="status-pam" class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+            READY
+          </span>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Beginner-proof CapCut Free checklist + free caption workarounds so you pay $0 for Pro features.
+        </p>
+      </div>
+
+      <!-- Agent 4: Kelly -->
+      <div id="agent-card-kelly" onclick="selectTab('seo')" class="paper-card rounded-2xl p-4 cursor-pointer transition hover:border-blue-600">
+        <div class="flex items-start justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-purple-100 border border-purple-300 flex items-center justify-center text-xl">
+              📈
+            </div>
+            <div>
+              <h3 class="font-bold text-slate-900 text-sm">Kelly K.</h3>
+              <p class="text-[11px] text-slate-500 font-medium">Viral Title &amp; SEO Lead</p>
+            </div>
+          </div>
+          <span id="status-kelly" class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+            READY
+          </span>
+        </div>
+        <p class="text-xs text-slate-600 leading-relaxed">
+          Crafts curiosity-gap Shorts titles, tags, and pinned comments engineered for YouTube Shorts feed.
+        </p>
+      </div>
+    </section>
+
+    <!-- Active Desk Output Workspace -->
+    <section class="paper-card rounded-2xl overflow-hidden">
+      <!-- Navigation Tabs -->
+      <div class="bg-paperDark border-b border-stone-300 px-3 sm:px-5 pt-3 flex flex-wrap gap-1.5">
+        <button id="tab-btn-research" onclick="selectTab('research')" class="tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold bg-white text-blue-900 border-t border-x border-stone-300 -mb-px flex items-center gap-2">
+          <span>🕵️‍♂️</span> 1. Clip Finder (Dwight)
+        </button>
+        <button id="tab-btn-script" onclick="selectTab('script')" class="tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-2">
+          <span>✍️</span> 2. Hooks &amp; Text (Jim)
+        </button>
+        <button id="tab-btn-capcut" onclick="selectTab('capcut')" class="tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-2">
+          <span>✂️</span> 3. CapCut Free Guide (Pam)
+        </button>
+        <button id="tab-btn-seo" onclick="selectTab('seo')" class="tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 flex items-center gap-2">
+          <span>📈</span> 4. Titles &amp; SEO (Kelly)
+        </button>
+      </div>
+
+      <!-- Tab Panels Container -->
+      <div class="p-5 sm:p-6">
+
+        <!-- PANEL 1: DWIGHT'S CLIP RESEARCH -->
+        <div id="panel-research" class="tab-panel space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Dwight's Exact Clip Hunting Dossier</h3>
+              <p class="text-xs sm:text-sm text-slate-600">Copy these exact search queries into YouTube, sort by <strong>Under 20 mins</strong> or <strong>Podcast Clips</strong>, and grab a 35–55s emotional peak.</p>
+            </div>
+            <span class="font-mono text-xs bg-amber-50 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-lg self-start">
+              TARGET LENGTH: 38–52 SEC
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Search Queries Box -->
+            <div class="bg-paper rounded-xl p-4 border border-stone-300 space-y-3">
+              <div class="text-xs font-mono font-bold uppercase text-blue-900">1. Copy &amp; Paste into YouTube Search:</div>
+              <div id="research-queries" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Timestamp & Moment Selection Rules -->
+            <div class="bg-paper rounded-xl p-4 border border-stone-300 space-y-3">
+              <div class="text-xs font-mono font-bold uppercase text-blue-900">2. What Exact Moment to Cut (The "Gold" Rule):</div>
+              <ul id="research-triggers" class="space-y-2 text-xs sm:text-sm text-slate-700"></ul>
+              <div class="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-900">
+                <strong>💡 Free Download Tip:</strong> Copy the YouTube video link and use any free web downloader (like <em>Cobalt.tools</em> or <em>yt-dlp</em>) at 1080p MP4, then drop it straight into CapCut Free.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 2: JIM'S HOOKS & TEXT OVERLAYS -->
+        <div id="panel-script" class="tab-panel hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Jim's 3-Second Scroll-Stopper Hooks</h3>
+              <p class="text-xs sm:text-sm text-slate-600">Place one of these bold headlines at the <strong>top of your screen (0:00 to 0:04)</strong> so viewers immediately understand the stakes.</p>
+            </div>
+            <span class="font-mono text-xs bg-blue-50 text-blue-900 border border-blue-300 px-2.5 py-1 rounded-lg self-start">
+              GOAL: 75%+ VIEWED VS SWIPED
+            </span>
+          </div>
+
+          <div id="hooks-list" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+          <div class="bg-paper rounded-xl p-4 border border-stone-300 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-bold uppercase text-slate-700">🔁 Retention Loop Ending (How to cut the last 1 second)</span>
+              <button onclick="copyElementText('loop-tip-text')" class="text-xs bg-white hover:bg-slate-100 border border-slate-300 px-2.5 py-1 rounded-lg font-semibold text-slate-700">Copy Tip</button>
+            </div>
+            <p id="loop-tip-text" class="text-xs sm:text-sm text-slate-800 leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- PANEL 3: PAM'S ZERO-COST CAPCUT BLUEPRINT -->
+        <div id="panel-capcut" class="tab-panel hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Pam's Beginner-Proof CapCut Free Checklist</h3>
+              <p class="text-xs sm:text-sm text-slate-600">Zero Pro features needed! Check off each step as you edit—takes less than 12 minutes per Short.</p>
+            </div>
+            <button onclick="resetCapcutCheckboxes()" class="text-xs font-semibold text-slate-600 hover:text-slate-900 underline self-start">
+              Reset Checkboxes
+            </button>
+          </div>
+
+          <!-- Free Caption Workaround Alert Box -->
+          <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-4 flex flex-col sm:flex-row gap-3 items-start">
+            <span class="text-2xl">🆓</span>
+            <div class="space-y-1 text-xs sm:text-sm text-emerald-950">
+              <div class="font-bold">How to Get 100% Free Captions Without Paying for CapCut Pro:</div>
+              <p>
+                <strong>Method A (YouTube Built-in):</strong> Upload your Short as <em>Unlisted</em> on YouTube mobile app &rarr; tap <strong>Captions</strong> in the Shorts editor (100% free, crisp white/black pill style!).<br/>
+                <strong>Method B (CapCut Free + YouTube .SRT):</strong> Download the free auto-transcript from YouTube Studio or use CapCut's free basic text templates on the key punchline sentences only (less clutter = higher retention!).
+              </p>
+            </div>
+          </div>
+
+          <!-- Step-by-Step Interactive Checklist -->
+          <div id="capcut-checklist" class="space-y-2.5"></div>
+        </div>
+
+        <!-- PANEL 4: KELLY'S SEO & UPLOAD PACK -->
+        <div id="panel-seo" class="tab-panel hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Kelly's Viral Upload &amp; Comment Pack</h3>
+              <p class="text-xs sm:text-sm text-slate-600">Click copy on any title, description, or pinned comment right before you hit Publish on @HumanStoryClips.</p>
+            </div>
+            <span class="font-mono text-xs bg-purple-50 text-purple-900 border border-purple-300 px-2.5 py-1 rounded-lg self-start">
+              OPTIMIZED FOR SHORTS FEED
+            </span>
+          </div>
+
+          <!-- 3 Viral Title Options -->
+          <div class="space-y-2.5">
+            <div class="text-xs font-mono font-bold uppercase text-slate-700">1. Choose 1 High-CTR Title (Under 60 characters):</div>
+            <div id="seo-titles" class="space-y-2"></div>
+          </div>
+
+          <!-- Description & Hashtags -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-paper rounded-xl p-4 border border-stone-300 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono font-bold uppercase text-slate-700">2. Video Description &amp; Hashtags</span>
+                <button onclick="copyElementText('seo-description')" class="text-xs bg-blue-800 hover:bg-blue-900 text-white px-3 py-1 rounded-lg font-semibold">Copy All</button>
+              </div>
+              <pre id="seo-description" class="whitespace-pre-wrap font-sans text-xs sm:text-sm text-slate-800 bg-white p-3 rounded-lg border border-stone-200"></pre>
+            </div>
+
+            <div class="bg-paper rounded-xl p-4 border border-stone-300 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono font-bold uppercase text-slate-700">3. Pinned Comment (Boosts Replies)</span>
+                <button onclick="copyElementText('seo-pinned')" class="text-xs bg-blue-800 hover:bg-blue-900 text-white px-3 py-1 rounded-lg font-semibold">Copy Comment</button>
+              </div>
+              <div id="seo-pinned" class="text-xs sm:text-sm text-slate-800 bg-white p-3 rounded-lg border border-stone-200 leading-relaxed"></div>
+              <p class="text-[11px] text-slate-500 pt-1">
+                *Post this immediately after uploading and pin it—comments signal the algorithm to push your Short to more people.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Zero-Budget Roadmap & Daily Habit Modal -->
+  <div id="roadmap-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-slate-300 shadow-2xl p-6 space-y-5">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <span class="font-mono text-[11px] uppercase font-bold text-blue-800">MUNDER DIFFLIN EMPLOYEE HANDBOOK</span>
+          <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">@HumanStoryClips Zero-Cost Monetization Plan</h3>
+        </div>
+        <button onclick="closeRoadmapModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 font-bold">✕</button>
+      </div>
+
+      <!-- Progress Adjuster -->
+      <div class="bg-paper rounded-xl p-4 border border-stone-300 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-mono font-bold uppercase text-slate-700">Update Your Channel Stats</div>
+            <p class="text-xs text-slate-600">YouTube Partner Program (Shorts) requires <strong>1,000 Subscribers</strong> + <strong>10M Shorts views</strong> (or 4,000 watch hours).</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Current Subscribers</label>
+            <input id="input-subs" type="number" min="0" value="42" onchange="saveStats()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Total Shorts Uploaded</label>
+            <input id="input-shorts" type="number" min="0" value="0" onchange="saveStats()" class="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm font-bold" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 100% Free Stack -->
+      <div class="space-y-2.5">
+        <h4 class="text-sm font-bold text-slate-900">Your $0.00/Month Production Stack:</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+            <div class="font-bold text-blue-950 mb-1">1. YouTube + Cobalt</div>
+            <p class="text-blue-900">Find podcast moments on YouTube and download clean 1080p MP4 clips for free.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+            <div class="font-bold text-rose-950 mb-1">2. CapCut Free</div>
+            <p class="text-rose-900">Use 9:16 canvas, Auto Reframe, slow zoom keyframes, and free text headlines—skip all Pro icons.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div class="font-bold text-emerald-950 mb-1">3. YouTube Native Captions</div>
+            <p class="text-emerald-900">Use YouTube Shorts' built-in free caption tool when uploading on mobile—zero subscription needed.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 30-Day Consistency Rule -->
+      <div class="bg-amber-50 border border-amber-300 rounded-xl p-4 text-xs sm:text-sm text-amber-950 space-y-1">
+        <div class="font-bold">💛 A Gentle Reminder When Life Feels Heavy:</div>
+        <p>
+          Do not judge your channel on Day 1 or Day 10. Most Shorts channels get 0–500 views per video until Short #25 or #30 hits the algorithm shelf. Your only job today is to make <strong>one imperfect 45-second clip</strong> and hit publish.
+        </p>
+      </div>
+
+      <div class="flex justify-end">
+        <button onclick="closeRoadmapModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-bold">
+          Back to Work Desk
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 text-center text-xs text-slate-500 font-mono">
+    Munder Difflin Paper &amp; Media Co. &bull; Dedicated to @HumanStoryClips &bull; Zero Paid Tools Required
+  </footer>
+
+  <script>
+    // Set current date in memo
+    document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-US', {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric'
+    });
+
+    // Toast Notification Helper
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-message');
+      msgEl.textContent = message;
+      toast.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.classList.add('hidden'), 300);
+      }, 2400);
+    }
+
+    // Clipboard Copy Helper (iFrame safe)
+    function copyText(text, label = 'Copied to clipboard!') {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(label);
+      } catch (err) {
+        showToast('Press Ctrl+C / Cmd+C to copy');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function copyElementText(elementId) {
+      const el = document.getElementById(elementId);
+      if (el) copyText(el.innerText.trim(), 'Copied to clipboard!');
+    }
+
+    // Tab Switching Logic
+    const tabs = ['research', 'script', 'capcut', 'seo'];
+    const agentMap = {
+      research: 'dwight',
+      script: 'jim',
+      capcut: 'pam',
+      seo: 'kelly'
+    };
+
+    function selectTab(tabName) {
+      tabs.forEach(t => {
+        const panel = document.getElementById(`panel-${t}`);
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const card = document.getElementById(`agent-card-${agentMap[t]}`);
+
+        if (t === tabName) {
+          panel.classList.remove('hidden');
+          btn.classList.add('bg-white', 'text-blue-900', 'font-bold', 'border-t', 'border-x', 'border-stone-300', '-mb-px');
+          btn.classList.remove('text-slate-600', 'font-semibold');
+          card.classList.add('ring-2', 'ring-blue-700');
+        } else {
+          panel.classList.add('hidden');
+          btn.classList.remove('bg-white', 'text-blue-900', 'font-bold', 'border-t', 'border-x', 'border-stone-300', '-mb-px');
+          btn.classList.add('text-slate-600', 'font-semibold');
+          card.classList.remove('ring-2', 'ring-blue-700');
+        }
+      });
+    }
+
+    // Preset Selector
+    function setTopicPreset(presetText) {
+      document.getElementById('topic-input').value = presetText;
+      runAllAgents();
+    }
+
+    // Smart Dynamic Content Generator (Zero Paid API Needed)
+    function generateAgentOutputs(rawTopic) {
+      const topic = rawTopic.trim() || 'Overcoming rock bottom and rebuilding life';
+      // Extract clean keyword phrase
+      const cleanCore = topic
+        .replace(/^(Joe Rogan|Theo Von|Podcast|Interview)\s*(&|and|on)?\s*/i, '')
+        .replace(/—.*/g, '')
+        .trim();
+
+      const shortKeyword = cleanCore.split(' ').slice(0, 5).join(' ');
+
+      // 1. Dwight's Research Queries
+      const queries = [
+        `"${shortKeyword}" podcast emotional moment clip`,
+        `best advice on ${shortKeyword} interview shorts`,
+        `most honest moment about ${shortKeyword} podcast`
+      ];
+
+      const triggers = [
+        `<strong>0:00–0:03 Entry Point:</strong> Start right when the speaker leans in, pauses, or says a bold truth about <em>"${shortKeyword}"</em>—cut out all "umms" and intro greetings.`,
+        `<strong>Emotional Shift (Around 0:20):</strong> Look for a change in voice tone (quiet vulnerability or sudden laughter). Viewers stay when emotion shifts.`,
+        `<strong>Clean Exit (0:40–0:50):</strong> End right after their strongest mic-drop sentence—never leave awkward nodding at the end.`
+      ];
+
+      // 2. Jim's 3-Second Hooks
+      const hooks = [
+        {
+          badge: 'CURIOSITY HOOK',
+          topBanner: `Nobody talks about this side of ${shortKeyword}...`,
+          subNote: 'Place at top center in bold white text with black outline (0:00–0:04).'
+        },
+        {
+          badge: 'EMOTIONAL STORY HOOK',
+          topBanner: `This 45-second story will change how you see your life.`,
+          subNote: 'Works best when paired with soft sad/inspiring piano at -24dB.'
+        },
+        {
+          badge: 'TRUTH BOMB HOOK',
+          topBanner: `If you feel lost right now, listen to every word of this.`,
+          subNote: 'High share-rate hook for viewers going through a hard season.'
+        }
+      ];
+
+      const loopTip = `Cut the video 0.2 seconds right after the speaker finishes their final word on "${shortKeyword}" so the ending flows straight back into your top headline: "${hooks[0].topBanner}". When people re-read the top text, YouTube counts a 110%+ retention loop!`;
+
+      // 3. Pam's CapCut Free Steps
+      const capcutSteps = [
+        {
+          title: 'Set Canvas to 9:16 Vertical (1080x1920)',
+          detail: 'Open CapCut Free > New Project > Ratio > select 9:16. Pinch-zoom the speaker so their eyes sit in the upper-middle third of the screen.'
+        },
+        {
+          title: 'Remove Dead Air (Jump Cuts Every 3–5 Seconds)',
+          detail: 'Split and delete any breath pauses longer than 0.4 seconds. On every second cut, zoom in slightly (from 100% to 112%) so the camera feels alive.'
+        },
+        {
+          title: 'Add Top Headline Banner (Free Default Text)',
+          detail: `Tap Text > Add Text (Basic, NOT Pro) > type "${hooks[0].topBanner}". Use System/Classic bold font, white text with black background box, placed above the speaker's head.`
+        },
+        {
+          title: 'Add Subtle Background Music (-24dB)',
+          detail: 'Add a free emotional piano or ambient track (or grab a free track from YouTube Audio Library). Set volume to 8%–12% (-24dB) so the voice stays crystal clear.'
+        },
+        {
+          title: 'Export in 1080p 30fps & Add Free YouTube Captions',
+          detail: 'Export without any Pro effects. Upload via YouTube mobile app and tap "Captions" on the Shorts screen for 100% free auto-captions!'
+        }
+      ];
+
+      // 4. Kelly's SEO Pack
+      const titles = [
+        `Everyone going through a hard time needs to hear this ❤️ #shorts`,
+        `The raw truth about ${shortKeyword} nobody tells you...`,
+        `45 seconds of pure perspective on life 🙌 #humanstory`
+      ];
+
+      const description = `A powerful moment about ${topic}.\n\nIf this story resonated with you today, subscribe to @HumanStoryClips for daily real human stories, resilience, and life lessons.\n\n#shorts #humanstory #podcastclips #lifestory #motivation #mindset #resilience`;
+
+      const pinnedComment = `Be honest—what part of this hit you the hardest today? Drop a ❤️ if you needed to hear this right now.`;
+
+      return { queries, triggers, hooks, loopTip, capcutSteps, titles, description, pinnedComment };
+    }
+
+    // Render Generated Data into UI
+    function renderOutputs(data) {
+      // 1. Research Queries
+      const qContainer = document.getElementById('research-queries');
+      qContainer.innerHTML = data.queries.map(q => `
+        <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-lg border border-stone-200">
+          <code class="text-xs sm:text-sm text-slate-900 font-mono break-all">${q}</code>
+          <button onclick="copyText('${q.replace(/'/g, "\\'")}', 'Search query copied!')" class="shrink-0 text-xs bg-blue-50 hover:bg-blue-100 text-blue-900 font-semibold px-2.5 py-1 rounded border border-blue-200">
+            Copy
+          </button>
+        </div>
+      `).join('');
+
+      const tContainer = document.getElementById('research-triggers');
+      tContainer.innerHTML = data.triggers.map(t => `
+        <li class="flex items-start gap-2 bg-white p-2.5 rounded-lg border border-stone-200">
+          <span class="text-amber-600 font-bold mt-0.5">▸</span>
+          <span>${t}</span>
+        </li>
+      `).join('');
+
+      // 2. Hooks
+      const hContainer = document.getElementById('hooks-list');
+      hContainer.innerHTML = data.hooks.map((h, idx) => `
+        <div class="bg-paper rounded-xl p-4 border border-stone-300 flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <span class="inline-block font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-900">
+              OPTION ${idx + 1} &bull; ${h.badge}
+            </span>
+            <p class="font-extrabold text-slate-900 text-sm sm:text-base leading-snug">
+              "${h.topBanner}"
+            </p>
+            <p class="text-xs text-slate-600">${h.subNote}</p>
+          </div>
+          <button onclick="copyText('${h.topBanner.replace(/'/g, "\\'")}', 'Hook headline copied!')" class="w-full py-2 rounded-lg bg-white hover:bg-blue-800 text-slate-800 hover:text-white border border-slate-300 hover:border-blue-800 text-xs font-bold transition">
+            Copy Top Headline
+          </button>
+        </div>
+      `).join('');
+
+      document.getElementById('loop-tip-text').textContent = data.loopTip;
+
+      // 3. CapCut Checklist
+      const cContainer = document.getElementById('capcut-checklist');
+      cContainer.innerHTML = data.capcutSteps.map((step, i) => `
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-paper hover:bg-blue-50/40 border border-stone-300 cursor-pointer transition">
+          <input type="checkbox" class="capcut-step-cb mt-1 w-4 h-4 rounded text-blue-800 focus:ring-blue-700" />
+          <div class="space-y-0.5">
+            <div class="text-xs sm:text-sm font-bold text-slate-900">Step ${i + 1}: ${step.title}</div>
+            <p class="text-xs text-slate-600 leading-relaxed">${step.detail}</p>
+          </div>
+        </label>
+      `).join('');
+
+      // 4. SEO Titles & Pack
+      const titlesContainer = document.getElementById('seo-titles');
+      titlesContainer.innerHTML = data.titles.map(title => `
+        <div class="flex items-center justify-between gap-3 bg-paper p-3 rounded-xl border border-stone-300">
+          <span class="text-xs sm:text-sm font-bold text-slate-900">${title}</span>
+          <button onclick="copyText('${title.replace(/'/g, "\\'")}', 'Title copied!')" class="shrink-0 text-xs bg-blue-800 hover:bg-blue-900 text-white font-semibold px-3 py-1.5 rounded-lg">
+            Copy Title
+          </button>
+        </div>
+      `).join('');
+
+      document.getElementById('seo-description').textContent = data.description;
+      document.getElementById('seo-pinned').textContent = data.pinnedComment;
+    }
+
+    // Sequential Agent Animation Workflow
+    function runAllAgents() {
+      const topic = document.getElementById('topic-input').value;
+      const btn = document.getElementById('run-agents-btn');
+      const agents = ['dwight', 'jim', 'pam', 'kelly'];
+
+      btn.disabled = true;
+      btn.classList.add('opacity-75');
+
+      agents.forEach(a => {
+        const badge = document.getElementById(`status-${a}`);
+        badge.textContent = 'WORKING...';
+        badge.className = 'font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 animate-pulse';
+      });
+
+      agents.forEach((a, index) => {
+        setTimeout(() => {
+          const badge = document.getElementById(`status-${a}`);
+          badge.textContent = 'DONE ✓';
+          badge.className = 'font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+
+          if (index === agents.length - 1) {
+            const generated = generateAgentOutputs(topic);
+            renderOutputs(generated);
+            btn.disabled = false;
+            btn.classList.remove('opacity-75');
+            showToast('All 4 AI Agents finished your Short package!');
+          }
+        }, 220 * (index + 1));
+      });
+    }
+
+    function resetCapcutCheckboxes() {
+      document.querySelectorAll('.capcut-step-cb').forEach(cb => cb.checked = false);
+      showToast('Checklist reset for your next Short!');
+    }
+
+    // LocalStorage Stats & Monetization Tracker
+    function loadStats() {
+      const subs = parseInt(localStorage.getItem('hsc_subs') || '42', 10);
+      const shorts = parseInt(localStorage.getItem('hsc_shorts') || '0', 10);
+
+      document.getElementById('input-subs').value = subs;
+      document.getElementById('input-shorts').value = shorts;
+      document.getElementById('shorts-count').textContent = shorts;
+
+      const pct = Math.min(100, Math.max(5, Math.round((subs / 1000) * 100)));
+      document.getElementById('goal-label').textContent = `${subs.toLocaleString()} / 1,000 Subs`;
+      document.getElementById('goal-bar').style.width = `${pct}%`;
+    }
+
+    function saveStats() {
+      const subs = Math.max(0, parseInt(document.getElementById('input-subs').value || '0', 10));
+      const shorts = Math.max(0, parseInt(document.getElementById('input-shorts').value || '0', 10));
+      localStorage.setItem('hsc_subs', subs);
+      localStorage.setItem('hsc_shorts', shorts);
+      loadStats();
+      showToast('Channel stats updated!');
+    }
+
+    function incrementShortsCount() {
+      const current = parseInt(localStorage.getItem('hsc_shorts') || '0', 10) + 1;
+      localStorage.setItem('hsc_shorts', current);
+      loadStats();
+      showToast(`Awesome! Short #${current} logged for @HumanStoryClips!`);
+    }
+
+    function openRoadmapModal() {
+      document.getElementById('roadmap-modal').classList.remove('hidden');
+    }
+
+    function closeRoadmapModal() {
+      document.getElementById('roadmap-modal').classList.add('hidden');
+    }
+
+    // Initialize on load
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStats();
+      const initialData = generateAgentOutputs(document.getElementById('topic-input').value);
+      renderOutputs(initialData);
+    });
+  </script>
+</body>
+</html>
