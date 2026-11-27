@@ -90,12 +90,9 @@
       <!-- Monetization Progress Tracker Pill -->
       <div class="flex items-center gap-3 bg-slate-800/90 px-3 py-1.5 rounded-xl border border-slate-700">
         <div class="text-right">
-          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">Shorts Produced</div>
+          <div class="text-[10px] font-mono uppercase tracking-wider text-slate-400">CEO Approved</div>
           <div class="text-sm font-bold text-amber-300"><span id="shorts-count">0</span> / 90 Goal</div>
         </div>
-        <button onclick="incrementShortsCount()" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-semibold px-3 py-2 rounded-lg transition shadow-sm">
-          +1 Uploaded
-        </button>
         <button onclick="openRoadmapModal()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold px-2.5 py-2 rounded-lg transition" title="View $0 Monetization Roadmap">
           Roadmap
         </button>
@@ -112,18 +109,18 @@
         <div class="flex items-center gap-2.5">
           <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
           <span class="font-pixel text-[10px] sm:text-xs tracking-wide text-amber-300">
-            LIVE OFFICE CAM — FLOOR 2 (SCRANTON-MANILA BRANCH)
+            LIVE STUDIO CAM — GEMINI CORE &amp; CEO FLOOR
           </span>
         </div>
         <div class="flex items-center gap-3 text-[11px] font-mono text-slate-300">
-          <span id="office-activity-label">Status: Agents sipping coffee &amp; waiting for your topic</span>
-          <span class="hidden md:inline text-blue-300">&bull; Click any character to inspect their desk!</span>
+          <span id="office-activity-label">Status: Gemini Core humming &amp; 6 agents ready</span>
+          <span class="hidden md:inline text-blue-300">&bull; Click any agent or the Core Brain!</span>
         </div>
       </div>
 
       <!-- Responsive Canvas Container -->
-      <div id="office-canvas-wrapper" class="relative w-full bg-[#2a2421] select-none">
-        <canvas id="office-canvas" class="block w-full h-[270px] sm:h-[330px] md:h-[370px]"></canvas>
+      <div id="office-canvas-wrapper" class="relative w-full bg-[#1f2937] select-none">
+        <canvas id="office-canvas" class="block w-full h-[300px] sm:h-[360px] md:h-[400px]"></canvas>
       </div>
     </section>
 
@@ -132,12 +129,12 @@
       <div class="space-y-1">
         <div class="flex items-center gap-2">
           <span class="text-xs font-mono uppercase tracking-wider font-semibold text-blue-800 bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
-            Memo from Regional Manager
+            Memo from Gemini Core Brain
           </span>
           <span class="text-xs text-slate-500 font-mono">Zero Paid Subscriptions Needed</span>
         </div>
         <p class="text-sm text-slate-700 leading-relaxed">
-          You don't need paid caption apps or advanced editing skills to monetize <strong>@HumanStoryClips</strong>. Pick a human story topic below—your 4 AI employees will find the exact clip timestamps, write your 3-second hook, give you a 5-step <strong>CapCut Free</strong> checklist, and package your YouTube Shorts SEO.
+          You are the <strong>CEO</strong> and final approval for <strong>@HumanStoryClips</strong>. Our <strong>6 streamlined AI agents</strong> (with B-roll, free downloads, thumbnails, quality control &amp; scheduling merged cleanly) run under the <strong>Gemini Core Brain</strong> and send every finished Short brief straight to <strong>your CEO Approval Desk</strong> below.
         </p>
       </div>
       <div class="shrink-0 flex sm:flex-col gap-2">
@@ -151,8 +148,8 @@
     <section class="paper-card rounded-2xl p-5 space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <h2 class="text-base font-bold text-slate-900">1. Assign Today's YouTube Short Topic</h2>
-          <p class="text-xs text-slate-500">Type any human story idea or click a proven viral preset below to put the office to work.</p>
+          <h2 class="text-base font-bold text-slate-900">1. CEO Brief — Assign Today's YouTube Short Topic</h2>
+          <p class="text-xs text-slate-500">Type any human story idea or pick a viral preset. Gemini Core coordinates all 6 agents automatically.</p>
         </div>
       </div>
 
@@ -169,7 +166,7 @@
           onclick="runAllAgents()"
           class="bg-blue-800 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm px-6 py-3 rounded-xl shadow-sm transition flex items-center justify-center gap-2 shrink-0"
         >
-          <span>▶ Run All 4 AI Agents</span>
+          <span>▶ Run Gemini Core &amp; 6 Agents</span>
         </button>
       </div>
 
@@ -193,9 +190,9 @@
       </div>
     </section>
 
-    <!-- The 4 Munder Difflin AI Agent Desks (Status Cards) -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <!-- Agent 1: Dwight -->
+    <!-- The 6 Streamlined Munder Difflin AI Agent Desks (Status Cards) -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- Agent 1: Dwight (Clip + B-Roll + Free Download Scout) -->
       <div id="agent-card-dwight" onclick="selectTab('research', true)" class="paper-card rounded-2xl p-4 cursor-pointer hover:border-blue-600 transition ring-2 ring-blue-700">
         <div class="flex items-start justify-between gap-2">
           <div class="flex items-center gap-2.5">
@@ -203,18 +200,18 @@
               👓
             </div>
             <div>
-              <h3 class="text-sm font-bold text-slate-900">Dwight S.</h3>
-              <p class="text-[11px] font-mono text-slate-500">Head of Clip Research</p>
+              <h3 class="text-sm font-bold text-slate-900">Agent 1: Dwight S.</h3>
+              <p class="text-[11px] font-mono text-slate-500">Clip, B-Roll &amp; Free Media Scout</p>
             </div>
           </div>
           <span id="status-dwight" class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
             READY
           </span>
         </div>
-        <p class="mt-3 text-xs text-slate-600">Finds exact YouTube search queries &amp; 45s emotional peak timestamps so you never waste hours hunting.</p>
+        <p class="mt-3 text-xs text-slate-600">Finds 45s story clips, free Pexels/Pixabay B-roll terms &amp; $0 download workflow in one desk.</p>
       </div>
 
-      <!-- Agent 2: Jim -->
+      <!-- Agent 2: Jim (3s Hook, Loop & Cover Frame/Thumbnail) -->
       <div id="agent-card-jim" onclick="selectTab('script', true)" class="paper-card rounded-2xl p-4 cursor-pointer hover:border-blue-600 transition">
         <div class="flex items-start justify-between gap-2">
           <div class="flex items-center gap-2.5">
@@ -222,18 +219,18 @@
               📝
             </div>
             <div>
-              <h3 class="text-sm font-bold text-slate-900">Jim H.</h3>
-              <p class="text-[11px] font-mono text-slate-500">3-Second Hook Writer</p>
+              <h3 class="text-sm font-bold text-slate-900">Agent 2: Jim H.</h3>
+              <p class="text-[11px] font-mono text-slate-500">3s Hook, Loop &amp; Cover Frame</p>
             </div>
           </div>
           <span id="status-jim" class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
             READY
           </span>
         </div>
-        <p class="mt-3 text-xs text-slate-600">Writes scroll-stopping top-banner hooks &amp; seamless loop endings to boost average watch time.</p>
+        <p class="mt-3 text-xs text-slate-600">Writes scroll-stopping top hooks, seamless loops &amp; Shorts cover frame / Canva Free tip.</p>
       </div>
 
-      <!-- Agent 3: Pam -->
+      <!-- Agent 3: Pam (CapCut Free Producer) -->
       <div id="agent-card-pam" onclick="selectTab('capcut', true)" class="paper-card rounded-2xl p-4 cursor-pointer hover:border-blue-600 transition">
         <div class="flex items-start justify-between gap-2">
           <div class="flex items-center gap-2.5">
@@ -241,18 +238,18 @@
               ✂️
             </div>
             <div>
-              <h3 class="text-sm font-bold text-slate-900">Pam B.</h3>
-              <p class="text-[11px] font-mono text-slate-500">CapCut Free Producer</p>
+              <h3 class="text-sm font-bold text-slate-900">Agent 3: Pam B.</h3>
+              <p class="text-[11px] font-mono text-slate-500">$0 CapCut Free Producer</p>
             </div>
           </div>
           <span id="status-pam" class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
             READY
           </span>
         </div>
-        <p class="mt-3 text-xs text-slate-600">5-step beginner editing checklist using 100% free tools—no CapCut Pro or paid caption apps needed.</p>
+        <p class="mt-3 text-xs text-slate-600">5-step beginner editing checklist using 100% free tools + free YouTube auto-captions.</p>
       </div>
 
-      <!-- Agent 4: Kelly -->
+      <!-- Agent 4: Kelly (Viral SEO & Marketing Lead) -->
       <div id="agent-card-kelly" onclick="selectTab('seo', true)" class="paper-card rounded-2xl p-4 cursor-pointer hover:border-blue-600 transition">
         <div class="flex items-start justify-between gap-2">
           <div class="flex items-center gap-2.5">
@@ -260,15 +257,53 @@
               🚀
             </div>
             <div>
-              <h3 class="text-sm font-bold text-slate-900">Kelly K.</h3>
-              <p class="text-[11px] font-mono text-slate-500">Viral Title &amp; SEO Lead</p>
+              <h3 class="text-sm font-bold text-slate-900">Agent 4: Kelly K.</h3>
+              <p class="text-[11px] font-mono text-slate-500">Viral SEO &amp; Growth Marketing</p>
             </div>
           </div>
           <span id="status-kelly" class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
             READY
           </span>
         </div>
-        <p class="mt-3 text-xs text-slate-600">Generates click-worthy Shorts titles, descriptions, hashtags, and a pinned comment prompt.</p>
+        <p class="mt-3 text-xs text-slate-600">Packages Shorts title, hashtags, pinned comment &amp; Community Post growth promo.</p>
+      </div>
+
+      <!-- Agent 5: Oscar (Master Planner & Upload Scheduler) -->
+      <div id="agent-card-oscar" onclick="selectTab('planner', true)" class="paper-card rounded-2xl p-4 cursor-pointer hover:border-blue-600 transition">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-cyan-100 border border-cyan-300 flex items-center justify-center text-lg font-bold text-cyan-900">
+              📅
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Agent 5: Oscar M.</h3>
+              <p class="text-[11px] font-mono text-slate-500">Master Planner &amp; Scheduler</p>
+            </div>
+          </div>
+          <span id="status-oscar" class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+            READY
+          </span>
+        </div>
+        <p class="mt-3 text-xs text-slate-600">Plans peak posting windows (PH evening + US morning), weekly batching &amp; upload cadence.</p>
+      </div>
+
+      <!-- Agent 6: Angela (Quality Control & Copyright Auditor) -->
+      <div id="agent-card-angela" onclick="selectTab('qc', true)" class="paper-card rounded-2xl p-4 cursor-pointer hover:border-blue-600 transition">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 border border-emerald-300 flex items-center justify-center text-lg font-bold text-emerald-900">
+              🛡️
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Agent 6: Angela M.</h3>
+              <p class="text-[11px] font-mono text-slate-500">Quality Control &amp; Monetization QC</p>
+            </div>
+          </div>
+          <span id="status-angela" class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+            READY
+          </span>
+        </div>
+        <p class="mt-3 text-xs text-slate-600">Audits audio clarity, 9:16 framing, Fair Use safety &amp; sends final sign-off to YOU.</p>
       </div>
     </section>
 
@@ -276,26 +311,32 @@
     <section id="workspace-section" class="paper-card rounded-2xl overflow-hidden">
       <!-- Navigation Tabs -->
       <div class="bg-paperDark border-b border-stone-300 px-3 pt-3 flex flex-wrap gap-1.5">
-        <button id="tab-btn-research" onclick="selectTab('research')" class="tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold bg-white text-blue-900 border-t border-x border-stone-300 -mb-px">
-          1. Dwight's Clip Research
+        <button id="tab-btn-research" onclick="selectTab('research')" class="tab-btn px-3.5 py-2.5 rounded-t-xl text-xs sm:text-sm font-bold bg-white text-blue-900 border-t border-x border-stone-300 -mb-px">
+          1. Dwight (Clips &amp; B-Roll)
         </button>
-        <button id="tab-btn-script" onclick="selectTab('script')" class="tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900">
-          2. Jim's 3s Hook &amp; Loop
+        <button id="tab-btn-script" onclick="selectTab('script')" class="tab-btn px-3.5 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900">
+          2. Jim (3s Hook &amp; Cover)
         </button>
-        <button id="tab-btn-capcut" onclick="selectTab('capcut')" class="tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900">
-          3. Pam's $0 CapCut Guide
+        <button id="tab-btn-capcut" onclick="selectTab('capcut')" class="tab-btn px-3.5 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900">
+          3. Pam ($0 CapCut)
         </button>
-        <button id="tab-btn-seo" onclick="selectTab('seo')" class="tab-btn px-4 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900">
-          4. Kelly's Upload &amp; SEO Pack
+        <button id="tab-btn-seo" onclick="selectTab('seo')" class="tab-btn px-3.5 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900">
+          4. Kelly (SEO &amp; Growth)
+        </button>
+        <button id="tab-btn-planner" onclick="selectTab('planner')" class="tab-btn px-3.5 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900">
+          5. Oscar (Schedule)
+        </button>
+        <button id="tab-btn-qc" onclick="selectTab('qc')" class="tab-btn px-3.5 py-2.5 rounded-t-xl text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900">
+          6. Angela (QC)
         </button>
       </div>
 
-      <!-- TAB 1: DWIGHT'S CLIP RESEARCH -->
+      <!-- TAB 1: DWIGHT'S CLIP, B-ROLL & FREE MEDIA RESEARCH -->
       <div id="panel-research" class="p-5 sm:p-6 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
           <div>
-            <h3 class="text-base font-bold text-slate-900">Dwight's Exact YouTube Clip Hunting Blueprint</h3>
-            <p class="text-xs text-slate-500">Copy these exact search queries into YouTube, filter by "This Year" or "Creative Commons", and grab the emotional peak.</p>
+            <h3 class="text-base font-bold text-slate-900">Dwight's Clip, B-Roll &amp; Free Download Blueprint</h3>
+            <p class="text-xs text-slate-500">Exact YouTube clip queries, free B-roll search terms, and safe $0 workflow steps in one spot.</p>
           </div>
           <span class="text-xs font-mono bg-amber-50 text-amber-900 border border-amber-200 px-2.5 py-1 rounded-lg">
             Rule: Cut 38–52 Seconds Max
@@ -304,29 +345,28 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="bg-paper rounded-xl p-4 border border-stone-200 space-y-3">
-            <div class="text-xs font-mono font-bold uppercase text-blue-800">Step A: Copy &amp; Paste YouTube Search Queries</div>
+            <div class="text-xs font-mono font-bold uppercase text-blue-800">Step A: Main Clip Search Queries</div>
             <div id="research-queries" class="space-y-2"></div>
           </div>
 
           <div class="bg-paper rounded-xl p-4 border border-stone-200 space-y-3">
-            <div class="text-xs font-mono font-bold uppercase text-blue-800">Step B: What Exact Timestamp to Cut</div>
-            <div id="research-timestamps" class="text-sm text-slate-700 space-y-2 leading-relaxed"></div>
+            <div class="text-xs font-mono font-bold uppercase text-blue-800">Step B: Free B-Roll (Pexels / Pixabay) &amp; $0 Media Notes</div>
+            <div id="research-broll" class="space-y-2"></div>
           </div>
         </div>
 
-        <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 text-xs text-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <strong class="text-blue-950">Fair Use &amp; Monetization Safety Tip:</strong> Always add your own top-banner context hook, subtle background tension music, and zoom cuts every 4–5 seconds so YouTube recognizes your Short as transformative original commentary/curation.
-          </div>
+        <div class="bg-paper rounded-xl p-4 border border-stone-200 space-y-2.5">
+          <div class="text-xs font-mono font-bold uppercase text-blue-800">Step C: Exact Timestamp Cut Plan</div>
+          <div id="research-timestamps" class="text-sm text-slate-700 space-y-2 leading-relaxed"></div>
         </div>
       </div>
 
-      <!-- TAB 2: JIM'S 3S HOOK & LOOP -->
+      <!-- TAB 2: JIM'S 3S HOOK, LOOP & COVER FRAME -->
       <div id="panel-script" class="p-5 sm:p-6 space-y-5 hidden">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
           <div>
-            <h3 class="text-base font-bold text-slate-900">Jim's On-Screen Hook &amp; Retention Loop</h3>
-            <p class="text-xs text-slate-500">Viewers decide in 1.5 seconds whether to swipe. Put this exact text banner at the top of your 9:16 screen.</p>
+            <h3 class="text-base font-bold text-slate-900">Jim's 3s Hook, Seamless Loop &amp; Cover Frame</h3>
+            <p class="text-xs text-slate-500">Top-banner hook + Shorts cover frame pick (plus Canva Free tip if you ever make a Long-form video).</p>
           </div>
           <button onclick="copyElementText('hook-banner-text', 'Top Banner Hook copied!')" class="bg-blue-800 hover:bg-blue-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition">
             Copy Top Banner Hook
@@ -338,18 +378,15 @@
           <div class="bg-slate-900 rounded-2xl p-4 text-white border-2 border-slate-700 max-w-[260px] mx-auto w-full shadow-md">
             <div class="text-[10px] font-mono text-slate-400 text-center mb-2">9:16 SHORTS PREVIEW</div>
             <div class="aspect-[9/16] bg-gradient-to-b from-slate-800 via-slate-700 to-slate-900 rounded-xl p-3 flex flex-col justify-between relative overflow-hidden border border-slate-600">
-              <!-- Top Hook Box -->
               <div class="bg-white text-slate-950 font-extrabold text-center text-xs sm:text-sm px-2.5 py-2 rounded-lg shadow-lg uppercase leading-snug">
                 <span id="hook-banner-text">He lost everything at 40 — then said this one sentence...</span>
               </div>
 
-              <!-- Center Visual Placeholder -->
               <div class="text-center my-auto space-y-1 opacity-80">
                 <div class="text-2xl">🎬</div>
                 <div class="text-[11px] font-mono text-slate-200">[Speaker Face Zoomed 115%]</div>
               </div>
 
-              <!-- Bottom Free YouTube Captions Preview -->
               <div class="mb-6 text-center">
                 <span class="bg-black/80 text-amber-300 font-extrabold text-xs px-2 py-1 rounded uppercase tracking-wide">
                   "NEVER GIVE UP ON DAY ONE"
@@ -360,16 +397,21 @@
             </div>
           </div>
 
-          <!-- Hook Variations & Loop Trick -->
+          <!-- Hook Variations, Loop Trick & Thumbnail/Cover Tip -->
           <div class="lg:col-span-2 space-y-4">
             <div class="bg-paper rounded-xl p-4 border border-stone-200 space-y-2.5">
-              <div class="text-xs font-mono font-bold uppercase text-blue-800">3 Alternative Hook Banners (Click to Copy)</div>
+              <div class="text-xs font-mono font-bold uppercase text-blue-800">3 Alternative Hook Banners (Click to Use &amp; Copy)</div>
               <div id="hook-alternatives" class="space-y-2"></div>
             </div>
 
             <div class="bg-amber-50/80 rounded-xl p-4 border border-amber-200 space-y-1.5">
-              <div class="text-xs font-mono font-bold uppercase text-amber-900">Jim's Seamless Loop Trick (Doubles Watch Time)</div>
+              <div class="text-xs font-mono font-bold uppercase text-amber-900">Jim's Seamless Loop Trick</div>
               <p id="loop-tip-text" class="text-sm text-slate-800 leading-relaxed"></p>
+            </div>
+
+            <div class="bg-blue-50/80 rounded-xl p-4 border border-blue-200 space-y-1.5">
+              <div class="text-xs font-mono font-bold uppercase text-blue-900">Thumbnail / Shorts Cover Frame (Canva Free Tip)</div>
+              <p id="thumbnail-tip-text" class="text-sm text-slate-800 leading-relaxed"></p>
             </div>
           </div>
         </div>
@@ -387,32 +429,29 @@
           </button>
         </div>
 
-        <!-- Zero-Budget Caption Hack Callout -->
         <div class="bg-emerald-50 border border-emerald-300 rounded-xl p-4 flex items-start gap-3">
           <div class="text-xl">💡</div>
           <div class="text-xs sm:text-sm text-emerald-950 space-y-1">
             <div class="font-bold">The $0 Auto-Caption Secret (Never Pay for CapCut Pro!):</div>
             <p class="leading-relaxed">
-              CapCut locked Auto-Captions behind a paywall—<strong>do NOT pay for it</strong>. Export your video clean from CapCut Free, upload it to the <strong>YouTube mobile app</strong> as a Short, tap <strong>"Captions"</strong> inside YouTube's built-in editor, and style the text for <strong>100% FREE</strong>!
+              Do <strong>NOT</strong> pay for CapCut's paid captions. Export your video clean from CapCut Free, upload it to the <strong>YouTube mobile app</strong> as a Short, tap <strong>"Captions"</strong> inside YouTube's built-in editor, and style the text for <strong>100% FREE</strong>!
             </p>
           </div>
         </div>
 
-        <!-- Interactive 5-Step Checklist -->
         <div id="capcut-checklist" class="space-y-2.5"></div>
       </div>
 
-      <!-- TAB 4: KELLY'S VIRAL SEO PACK -->
+      <!-- TAB 4: KELLY'S VIRAL SEO & MARKETING PACK -->
       <div id="panel-seo" class="p-5 sm:p-6 space-y-5 hidden">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
           <div>
-            <h3 class="text-base font-bold text-slate-900">Kelly's Ready-to-Paste YouTube Shorts SEO Pack</h3>
-            <p class="text-xs text-slate-500">Click any Copy button and paste straight into YouTube Studio.</p>
+            <h3 class="text-base font-bold text-slate-900">Kelly's Shorts SEO, Pinned Comment &amp; Marketing Pack</h3>
+            <p class="text-xs text-slate-500">Copy your title, pinned comment, description, and Community Post growth nudge.</p>
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Title Box -->
           <div class="bg-paper rounded-xl p-4 border border-stone-200 space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-mono font-bold uppercase text-blue-800">Viral Short Title (&lt; 55 Chars)</span>
@@ -423,10 +462,9 @@
             <div id="seo-title" class="text-sm font-bold text-slate-900 bg-white p-3 rounded-lg border border-stone-200"></div>
           </div>
 
-          <!-- Pinned Comment Box -->
           <div class="bg-paper rounded-xl p-4 border border-stone-200 space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-mono font-bold uppercase text-blue-800">First Pinned Comment (Boosts Algorithm)</span>
+              <span class="text-xs font-mono font-bold uppercase text-blue-800">First Pinned Comment</span>
               <button onclick="copyElementText('seo-comment', 'Pinned Comment copied!')" class="text-xs bg-white hover:bg-blue-50 text-blue-800 font-semibold px-2.5 py-1 rounded border border-stone-300">
                 Copy Comment
               </button>
@@ -435,7 +473,6 @@
           </div>
         </div>
 
-        <!-- Description & Hashtags -->
         <div class="bg-paper rounded-xl p-4 border border-stone-200 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-mono font-bold uppercase text-blue-800">YouTube Shorts Description &amp; Hashtags</span>
@@ -444,6 +481,66 @@
             </button>
           </div>
           <pre id="seo-description" class="text-xs sm:text-sm font-sans whitespace-pre-wrap text-slate-800 bg-white p-3.5 rounded-lg border border-stone-200 leading-relaxed"></pre>
+        </div>
+
+        <div class="bg-purple-50/80 rounded-xl p-4 border border-purple-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-mono font-bold uppercase text-purple-900">Kelly's Marketing Nudge (Community Poll / Cross-Share)</span>
+            <button onclick="copyElementText('seo-marketing', 'Marketing post copied!')" class="text-xs bg-purple-700 hover:bg-purple-600 text-white font-semibold px-2.5 py-1 rounded-lg">
+              Copy Post
+            </button>
+          </div>
+          <p id="seo-marketing" class="text-xs sm:text-sm text-slate-800 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- TAB 5: OSCAR'S MASTER PLANNER & SCHEDULER -->
+      <div id="panel-planner" class="p-5 sm:p-6 space-y-5 hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Oscar's Master Schedule &amp; Consistency Plan</h3>
+            <p class="text-xs text-slate-500">Smart timing &amp; low-burnout cadence so you stay consistent without burning out.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-paper rounded-xl p-4 border border-stone-200 space-y-1.5">
+            <div class="text-xs font-mono font-bold uppercase text-cyan-900">Best Posting Window</div>
+            <p id="planner-window" class="text-sm text-slate-800 leading-relaxed"></p>
+          </div>
+          <div class="bg-paper rounded-xl p-4 border border-stone-200 space-y-1.5">
+            <div class="text-xs font-mono font-bold uppercase text-cyan-900">Daily 35-Min Routine</div>
+            <p id="planner-routine" class="text-sm text-slate-800 leading-relaxed"></p>
+          </div>
+          <div class="bg-paper rounded-xl p-4 border border-stone-200 space-y-1.5">
+            <div class="text-xs font-mono font-bold uppercase text-cyan-900">Weekly Batch Rule</div>
+            <p id="planner-batch" class="text-sm text-slate-800 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 6: ANGELA'S QUALITY CONTROL & CEO SIGN-OFF DESK -->
+      <div id="panel-qc" class="p-5 sm:p-6 space-y-5 hidden">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Angela's Quality Control Audit &amp; CEO Approval</h3>
+            <p class="text-xs text-slate-500">Angela checks every detail, then hands the final packet to YOU—the CEO—for approval.</p>
+          </div>
+        </div>
+
+        <div id="qc-checklist" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <!-- CEO Approval Stamp Box -->
+        <div class="bg-gradient-to-r from-slate-900 to-blue-950 text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-2 border-amber-400/60">
+          <div class="space-y-1">
+            <div class="text-xs font-mono uppercase tracking-wider text-amber-300 font-bold">👑 CEO Final Approval Gatekeeper</div>
+            <p class="text-xs sm:text-sm text-slate-200">
+              Once you verify the Short is ready to publish (or published), stamp CEO Approval below to log your progress toward monetization.
+            </p>
+          </div>
+          <button onclick="ceoApproveAndLog()" class="shrink-0 bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm px-5 py-3 rounded-xl shadow-md transition">
+            👑 CEO APPROVE &amp; LOG SHORT
+          </button>
         </div>
       </div>
     </section>
@@ -564,8 +661,15 @@
     }
 
     // Tab & Agent Selection
-    const tabs = ['research', 'script', 'capcut', 'seo'];
-    const agentMap = { research: 'dwight', script: 'jim', capcut: 'pam', seo: 'kelly' };
+    const tabs = ['research', 'script', 'capcut', 'seo', 'planner', 'qc'];
+    const agentMap = {
+      research: 'dwight',
+      script: 'jim',
+      capcut: 'pam',
+      seo: 'kelly',
+      planner: 'oscar',
+      qc: 'angela'
+    };
 
     function selectTab(tabName, shouldScroll = false) {
       tabs.forEach(t => {
@@ -602,13 +706,40 @@
       runAllAgents();
     }
 
+    function ceoApproveAndLog() {
+      incrementShortsCount();
+      if (window.officeSim) {
+        window.officeSim.ceoStampApproval();
+      }
+    }
+
     // Generate Tailored Output Data for @HumanStoryClips
     function generateAgentOutputs(rawTopic) {
       const topic = rawTopic.trim() || 'Human resilience and starting over';
       const lower = topic.toLowerCase();
 
+      const sharedExtras = {
+        brollQueries: [
+          'rain on window reflection slow motion (Pexels / Pixabay)',
+          'person walking city street sunrise silhouette (Pexels / Pixabay)',
+          'warm desk lamp writing notebook calm (Pexels / Pixabay)'
+        ],
+        thumbnailTip: 'For YouTube Shorts, pick a crisp high-emotion face frame at 0:12–0:24 on the mobile upload screen. If you ever upload a horizontal video, use a free Canva Free 1280x720 canvas with 3 bold words max.',
+        marketingPost: `New Short live on @HumanStoryClips: "${topic.split('—')[0].trim()}". Poll: Did this hit close to home for you today? ❤️ / 🙏`,
+        plannerWindow: 'Post between 8:00 PM – 10:00 PM PHT to catch evening local viewers and morning US/global scrollers.',
+        plannerRoutine: '10m Dwight clip hunt → 15m Pam CapCut edit → 5m YT free captions → 5m Kelly SEO & CEO sign-off.',
+        plannerBatch: 'Prep 2–3 raw clips on easier days so you always have a backup Short ready when life feels heavy.',
+        qcChecks: [
+          '✅ 9:16 vertical framing with zero awkward cut-off faces',
+          '✅ Clear speech volume (no blasting background music)',
+          '✅ Zero CapCut Pro watermarks or paid effects',
+          '✅ Transformative hook & context added for monetization safety'
+        ]
+      };
+
       if (lower.includes('survival') || lower.includes('odds')) {
         return {
+          ...sharedExtras,
           queries: [
             '"how I survived" podcast interview emotional',
             '"doctors gave me" true survival story interview',
@@ -634,6 +765,7 @@
 
       if (lower.includes('celebrity') || lower.includes('kindness') || lower.includes('humble')) {
         return {
+          ...sharedExtras,
           queries: [
             'actor stops interview to help fan genuine moment',
             'Keanu Reeves OR Denzel Washington humble life advice clip',
@@ -659,6 +791,7 @@
 
       if (lower.includes('historical') || lower.includes('mystery') || lower.includes('history')) {
         return {
+          ...sharedExtras,
           queries: [
             'untold true story in history mini documentary',
             'strangest true coincidence in history explained',
@@ -682,9 +815,9 @@
         };
       }
 
-      // Default: Podcast Life Advice / Starting Over
       const cleanTopic = topic.replace(/['"]/g, '');
       return {
+        ...sharedExtras,
         queries: [
           `"starting over" at 40 OR 50 podcast advice clip`,
           `"rock bottom" changed my life emotional podcast`,
@@ -710,7 +843,6 @@
 
     // Render Output Data into UI
     function renderOutputs(data) {
-      // Tab 1: Dwight's Research
       const queriesContainer = document.getElementById('research-queries');
       queriesContainer.innerHTML = data.queries.map(q => `
         <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-lg border border-stone-200">
@@ -721,12 +853,22 @@
         </div>
       `).join('');
 
+      const brollContainer = document.getElementById('research-broll');
+      brollContainer.innerHTML = data.brollQueries.map(q => `
+        <div class="flex items-center justify-between gap-2 bg-white p-2.5 rounded-lg border border-stone-200">
+          <code class="text-xs font-mono text-slate-800 break-all">${q}</code>
+          <button onclick="copyRawText('${q.replace(/'/g, "\\'")}', 'B-roll search copied!')" class="shrink-0 text-[11px] font-semibold bg-paperDark hover:bg-blue-100 text-blue-900 px-2.5 py-1 rounded border border-stone-300">
+            Copy
+          </button>
+        </div>
+      `).join('');
+
       const tsContainer = document.getElementById('research-timestamps');
       tsContainer.innerHTML = data.timestamps.map(item => `<p class="bg-white p-2.5 rounded-lg border border-stone-200">${item}</p>`).join('');
 
-      // Tab 2: Jim's Hook & Loop
       document.getElementById('hook-banner-text').textContent = data.mainHook;
       document.getElementById('loop-tip-text').textContent = data.loopTip;
+      document.getElementById('thumbnail-tip-text').textContent = data.thumbnailTip;
 
       const altContainer = document.getElementById('hook-alternatives');
       altContainer.innerHTML = data.altHooks.map(h => `
@@ -738,7 +880,6 @@
         </div>
       `).join('');
 
-      // Tab 3: Pam's 5-Step CapCut Free Checklist
       const capcutSteps = [
         {
           title: 'Step 1: Set 9:16 Vertical Canvas (Free)',
@@ -746,24 +887,24 @@
         },
         {
           title: 'Step 2: Zoom In 115% + Add Dark Blur Background (Free)',
-          desc: 'Pinch the video slightly larger so the speaker’s face fills the center, or tap <strong>Canvas &rarr; Blur</strong> (second blur option) so there are zero ugly black bars.'
+          desc: 'Pinch the video slightly larger so the speaker’s face fills the center, or tap <strong>Canvas &rarr; Blur</strong> so there are zero black bars.'
         },
         {
           title: 'Step 3: Cut Dead Air Every 4 Seconds (Free)',
-          desc: 'Tap the clip &rarr; tap <strong>Split</strong> wherever the speaker pauses to breathe &rarr; delete the empty gap. Fast pacing keeps Shorts retention above 80%.'
+          desc: 'Tap the clip &rarr; tap <strong>Split</strong> wherever the speaker pauses to breathe &rarr; delete the empty gap. Fast pacing keeps Shorts retention high.'
         },
         {
           title: 'Step 4: Add Jim’s Top Hook Banner (Free Text Tool)',
-          desc: 'Tap <strong>Text &rarr; Add Text</strong> &rarr; paste Jim’s hook &rarr; choose a white background box with bold black font and drag it to the top third (below the top battery bar).'
+          desc: 'Tap <strong>Text &rarr; Add Text</strong> &rarr; paste Jim’s hook &rarr; choose a clean white box with bold dark text and place it in the top third.'
         },
         {
           title: 'Step 5: Export 1080p &amp; Use YouTube’s FREE Captions',
-          desc: 'Export from CapCut with <strong>zero paid Pro effects</strong>. Upload to YouTube Shorts, tap <strong>Captions</strong> inside YouTube Studio/App for free auto-subtitles, paste Kelly’s title, and publish!'
+          desc: 'Export cleanly with <strong>zero paid Pro effects</strong>. Upload to YouTube Shorts, tap <strong>Captions</strong> inside YouTube for free auto-subtitles, paste Kelly’s title, and await CEO approval!'
         }
       ];
 
       const checklistContainer = document.getElementById('capcut-checklist');
-      checklistContainer.innerHTML = capcutSteps.map((step, idx) => `
+      checklistContainer.innerHTML = capcutSteps.map((step) => `
         <label class="flex items-start gap-3 p-3.5 rounded-xl bg-paper border border-stone-200 hover:border-blue-400 cursor-pointer transition select-none">
           <input type="checkbox" class="capcut-box mt-1 w-4 h-4 rounded text-blue-800 focus:ring-blue-700" />
           <div class="space-y-0.5">
@@ -773,10 +914,21 @@
         </label>
       `).join('');
 
-      // Tab 4: Kelly's SEO Pack
       document.getElementById('seo-title').textContent = data.seoTitle;
       document.getElementById('seo-comment').textContent = data.seoComment;
       document.getElementById('seo-description').textContent = data.seoDescription;
+      document.getElementById('seo-marketing').textContent = data.marketingPost;
+
+      document.getElementById('planner-window').textContent = data.plannerWindow;
+      document.getElementById('planner-routine').textContent = data.plannerRoutine;
+      document.getElementById('planner-batch').textContent = data.plannerBatch;
+
+      const qcContainer = document.getElementById('qc-checklist');
+      qcContainer.innerHTML = data.qcChecks.map(item => `
+        <div class="bg-paper rounded-xl p-3 border border-stone-200 text-xs sm:text-sm font-medium text-slate-800">
+          ${item}
+        </div>
+      `).join('');
     }
 
     function applyHookToPreview(hookText) {
@@ -784,11 +936,11 @@
       copyRawText(hookText, 'Hook updated in preview & copied!');
     }
 
-    // Sequential Agent Animation Workflow (Synced with Pixel Office Canvas!)
+    // Sequential Agent Animation Workflow (Synced with Gemini Core + Pixel Office Canvas!)
     function runAllAgents() {
       const topic = document.getElementById('topic-input').value;
       const btn = document.getElementById('run-agents-btn');
-      const agents = ['dwight', 'jim', 'pam', 'kelly'];
+      const agents = ['dwight', 'jim', 'pam', 'kelly', 'oscar', 'angela'];
       const activityLabel = document.getElementById('office-activity-label');
 
       btn.disabled = true;
@@ -805,16 +957,18 @@
       });
 
       const stepMessages = {
-        dwight: 'Dwight is scanning YouTube for 45s emotional peaks...',
-        jim: 'Jim is writing a 3-second scroll-stopper hook...',
-        pam: 'Pam is assembling your $0 CapCut Free checklist...',
-        kelly: 'Kelly is packaging viral Shorts titles & hashtags...'
+        dwight: 'Gemini Core → Dwight: Hunting 45s clip + free Pexels B-roll...',
+        jim: 'Gemini Core → Jim: Writing 3s hook, loop & cover frame...',
+        pam: 'Gemini Core → Pam: Assembling $0 CapCut Free steps...',
+        kelly: 'Gemini Core → Kelly: Packaging viral SEO & Community nudge...',
+        oscar: 'Gemini Core → Oscar: Scheduling peak upload window...',
+        angela: 'Gemini Core → Angela: Running QC audit for CEO sign-off...'
       };
 
       agents.forEach((a, index) => {
         setTimeout(() => {
           const badge = document.getElementById(`status-${a}`);
-          badge.textContent = 'TYPING...';
+          badge.textContent = 'WORKING...';
           badge.className = 'font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 animate-pulse';
           activityLabel.textContent = stepMessages[a];
 
@@ -827,7 +981,7 @@
             prevBadge.textContent = 'DONE ✓';
             prevBadge.className = 'font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
           }
-        }, 700 * index);
+        }, 550 * index);
       });
 
       setTimeout(() => {
@@ -839,13 +993,13 @@
         renderOutputs(generated);
         btn.disabled = false;
         btn.classList.remove('opacity-75');
-        activityLabel.textContent = 'All 4 agents finished! Ready to copy & publish.';
+        activityLabel.textContent = 'Sent to CEO Desk! Ready for your final approval.';
 
         if (window.officeSim) {
           window.officeSim.finishWorkflow();
         }
-        showToast('All 4 AI Agents finished your Short package!');
-      }, 700 * agents.length + 350);
+        showToast('Gemini Core & all 6 agents delivered the brief to your CEO Desk!');
+      }, 550 * agents.length + 300);
     }
 
     function resetCapcutCheckboxes() {
@@ -862,20 +1016,32 @@
     }
 
     // =========================================================================
-    // BUILT-IN PIXEL-ART OFFICE SIMULATION ENGINE (ZERO EXTERNAL IMAGES)
+    // VIBRANT GOOGLE-INSPIRED PIXEL STUDIO WITH GEMINI CORE BRAIN & CEO DESK
     // =========================================================================
     class PixelOfficeSimulation {
       constructor(canvasId) {
         this.canvas = document.getElementById(canvasId);
         this.ctx = this.canvas.getContext('2d');
-        this.vw = 640;
-        this.vh = 220;
+        this.vw = 680;
+        this.vh = 250;
         this.tick = 0;
         this.workflowState = 'idle';
         this.activeAgent = null;
         this.selectedAgent = 'dwight';
-        this.hoveredAgent = null;
+        this.hoveredTarget = null;
         this.celebrateTimer = 0;
+
+        this.coreBrain = {
+          id: 'gemini_core',
+          x: 340,
+          y: 126
+        };
+
+        this.ceoDesk = {
+          id: 'ceo_desk',
+          x: 590,
+          y: 186
+        };
 
         this.packet = {
           active: false,
@@ -886,85 +1052,123 @@
         };
 
         this.particles = [];
-        this.coffeeSpot = { x: 565, y: 86 };
-        this.coolerSpot = { x: 598, y: 94 };
+        this.loungeSpot = { x: 575, y: 84 };
 
+        // 6 Streamlined Agents arranged around the central Gemini Core Brain
         this.agents = [
           {
             id: 'dwight',
             name: 'Dwight',
-            role: 'Clip Research',
+            role: 'Clips & B-Roll',
             tab: 'research',
-            homeX: 112,
-            homeY: 96,
-            x: 112,
-            y: 96,
-            hairColor: '#5c3a21',
+            homeX: 105,
+            homeY: 92,
+            x: 105,
+            y: 92,
+            hairColor: '#4a2c18',
             hairStyle: 'parted',
-            shirtColor: '#eab308',
-            tieColor: '#713f12',
+            shirtColor: '#facc15',
+            tieColor: '#854d0e',
             glasses: true,
-            idleSpeech: 'Scanning viral clips...',
-            workSpeech: 'Scanning viral clips!',
+            idleSpeech: 'Clips & B-roll ready!',
+            workSpeech: 'Hunting clips & B-roll...',
             state: 'typing',
-            breakTimer: 220
+            breakTimer: 210
           },
           {
             id: 'jim',
             name: 'Jim',
-            role: '3s Hooks',
+            role: '3s Hook & Cover',
             tab: 'script',
-            homeX: 252,
-            homeY: 96,
-            x: 252,
-            y: 96,
-            hairColor: '#4a2e1b',
+            homeX: 215,
+            homeY: 92,
+            x: 215,
+            y: 92,
+            hairColor: '#3b2314',
             hairStyle: 'messy',
-            shirtColor: '#93c5fd',
+            shirtColor: '#60a5fa',
             tieColor: '#1e3a8a',
             glasses: false,
-            idleSpeech: 'Need a 3s hook?',
-            workSpeech: 'Crafting 3s hook...',
+            idleSpeech: '3s hook & cover set',
+            workSpeech: 'Writing hook & cover...',
             state: 'typing',
-            breakTimer: 480
+            breakTimer: 430
           },
           {
             id: 'pam',
             name: 'Pam',
-            role: 'CapCut Free',
+            role: '$0 CapCut',
             tab: 'capcut',
-            homeX: 112,
-            homeY: 174,
-            x: 112,
-            y: 174,
+            homeX: 105,
+            homeY: 182,
+            x: 105,
+            y: 182,
             hairColor: '#6b3e26',
             hairStyle: 'ponytail',
             shirtColor: '#f472b6',
             tieColor: null,
             glasses: false,
             idleSpeech: '$0 CapCut steps ready',
-            workSpeech: 'Building CapCut steps...',
+            workSpeech: 'Prepping CapCut free...',
             state: 'typing',
-            breakTimer: 690
+            breakTimer: 620
           },
           {
             id: 'kelly',
             name: 'Kelly',
-            role: 'Viral SEO',
+            role: 'SEO & Growth',
             tab: 'seo',
-            homeX: 252,
-            homeY: 174,
-            x: 252,
-            y: 174,
-            hairColor: '#1c1917',
+            homeX: 215,
+            homeY: 182,
+            x: 215,
+            y: 182,
+            hairColor: '#18181b',
             hairStyle: 'long',
-            shirtColor: '#c026d3',
+            shirtColor: '#e879f9',
             tieColor: null,
             glasses: false,
-            idleSpeech: 'OMG viral tags!!',
-            workSpeech: 'Optimizing title & tags!',
+            idleSpeech: 'Viral tags & poll!',
+            workSpeech: 'Boosting SEO & growth!',
             state: 'typing',
-            breakTimer: 360
+            breakTimer: 340
+          },
+          {
+            id: 'oscar',
+            name: 'Oscar',
+            role: 'Planner',
+            tab: 'planner',
+            homeX: 465,
+            homeY: 92,
+            x: 465,
+            y: 92,
+            hairColor: '#27272a',
+            hairStyle: 'parted',
+            shirtColor: '#34d399',
+            tieColor: '#065f46',
+            glasses: true,
+            idleSpeech: 'Peak hours mapped',
+            workSpeech: 'Scheduling upload...',
+            state: 'typing',
+            breakTimer: 510
+          },
+          {
+            id: 'angela',
+            name: 'Angela',
+            role: 'Quality QC',
+            tab: 'qc',
+            homeX: 465,
+            homeY: 182,
+            x: 465,
+            y: 182,
+            hairColor: '#eab308',
+            hairStyle: 'ponytail',
+            shirtColor: '#cbd5e1',
+            tieColor: '#334155',
+            glasses: false,
+            idleSpeech: 'QC clean for CEO!',
+            workSpeech: 'Auditing QC & rights...',
+            state: 'typing',
+            breakTimer: 290
           }
         ];
 
@@ -977,7 +1181,7 @@
         const rect = this.canvas.getBoundingClientRect();
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         this.canvas.width = Math.max(320, Math.floor(rect.width * dpr));
-        this.canvas.height = Math.max(200, Math.floor(rect.height * dpr));
+        this.canvas.height = Math.max(220, Math.floor(rect.height * dpr));
         this.ctx.imageSmoothingEnabled = false;
       }
 
@@ -992,20 +1196,40 @@
         this.canvas.addEventListener('mousemove', (e) => {
           const { vx, vy } = this.getVirtualCoords(e.clientX, e.clientY);
           let found = null;
-          for (const ag of this.agents) {
-            if (Math.abs(vx - ag.x) < 28 && Math.abs(vy - (ag.y - 6)) < 26) {
-              found = ag.id;
-              break;
+
+          if (Math.hypot(vx - this.coreBrain.x, vy - this.coreBrain.y) < 34) {
+            found = 'gemini_core';
+          } else if (Math.abs(vx - this.ceoDesk.x) < 42 && Math.abs(vy - this.ceoDesk.y) < 28) {
+            found = 'ceo_desk';
+          } else {
+            for (const ag of this.agents) {
+              if (Math.abs(vx - ag.x) < 26 && Math.abs(vy - (ag.y - 6)) < 24) {
+                found = ag.id;
+                break;
+              }
             }
           }
-          this.hoveredAgent = found;
+
+          this.hoveredTarget = found;
           this.canvas.style.cursor = found ? 'pointer' : 'default';
         });
 
         this.canvas.addEventListener('click', (e) => {
           const { vx, vy } = this.getVirtualCoords(e.clientX, e.clientY);
+
+          if (Math.hypot(vx - this.coreBrain.x, vy - this.coreBrain.y) < 36) {
+            runAllAgents();
+            return;
+          }
+
+          if (Math.abs(vx - this.ceoDesk.x) < 44 && Math.abs(vy - this.ceoDesk.y) < 30) {
+            selectTab('qc', true);
+            showToast('Opened CEO Approval Desk — final sign-off is yours!');
+            return;
+          }
+
           for (const ag of this.agents) {
-            if (Math.abs(vx - ag.x) < 30 && Math.abs(vy - (ag.y - 6)) < 28) {
+            if (Math.abs(vx - ag.x) < 28 && Math.abs(vy - (ag.y - 6)) < 26) {
               selectTab(ag.tab, true);
               showToast(`Opened ${ag.name}'s desk (${ag.role})`);
               break;
@@ -1027,43 +1251,59 @@
       setActiveAgent(agentId) {
         const target = this.agents.find(a => a.id === agentId);
         if (!target) return;
-        const prev = this.agents.find(a => a.id === this.activeAgent);
         this.activeAgent = agentId;
 
-        if (prev && prev.id !== target.id) {
-          this.packet.active = true;
-          this.packet.x = prev.homeX;
-          this.packet.y = prev.homeY - 12;
-          this.packet.targetX = target.homeX;
-          this.packet.targetY = target.homeY - 12;
-        }
+        // Brief pulses from Gemini Core Brain to the active agent
+        this.packet.active = true;
+        this.packet.x = this.coreBrain.x;
+        this.packet.y = this.coreBrain.y;
+        this.packet.targetX = target.homeX;
+        this.packet.targetY = target.homeY - 10;
       }
 
       finishWorkflow() {
         this.workflowState = 'celebrating';
         this.activeAgent = null;
-        this.packet.active = false;
-        this.celebrateTimer = 150;
+        this.celebrateTimer = 160;
+
+        // Send final brief packet to the CEO Desk!
+        this.packet.active = true;
+        this.packet.x = this.coreBrain.x;
+        this.packet.y = this.coreBrain.y;
+        this.packet.targetX = this.ceoDesk.x;
+        this.packet.targetY = this.ceoDesk.y - 10;
 
         this.agents.forEach(ag => {
-          for (let i = 0; i < 5; i++) {
+          for (let i = 0; i < 3; i++) {
             this.particles.push({
-              x: ag.homeX + (Math.random() * 26 - 13),
-              y: ag.homeY - 22,
-              vy: -0.35 - Math.random() * 0.35,
-              life: 90 + Math.random() * 40,
+              x: ag.homeX + (Math.random() * 20 - 10),
+              y: ag.homeY - 20,
+              vy: -0.35 - Math.random() * 0.3,
+              life: 80 + Math.random() * 30,
               type: i === 0 ? 'check' : 'sparkle'
             });
           }
         });
       }
 
+      ceoStampApproval() {
+        for (let i = 0; i < 12; i++) {
+          this.particles.push({
+            x: this.ceoDesk.x + (Math.random() * 34 - 17),
+            y: this.ceoDesk.y - 16,
+            vy: -0.45 - Math.random() * 0.4,
+            life: 95 + Math.random() * 30,
+            type: i % 2 === 0 ? 'crown' : 'sparkle'
+          });
+        }
+      }
+
       update() {
         this.tick++;
 
         if (this.packet.active) {
-          this.packet.x += (this.packet.targetX - this.packet.x) * 0.22;
-          this.packet.y += (this.packet.targetY - this.packet.y) * 0.22;
+          this.packet.x += (this.packet.targetX - this.packet.x) * 0.2;
+          this.packet.y += (this.packet.targetY - this.packet.y) * 0.2;
           if (Math.hypot(this.packet.targetX - this.packet.x, this.packet.targetY - this.packet.y) < 2) {
             this.packet.active = false;
           }
@@ -1083,6 +1323,7 @@
           }
         }
 
+        // Gentle occasional coffee/lounge break in idle mode (1 agent at a time)
         if (this.workflowState === 'idle') {
           const someoneWalking = this.agents.some(a => a.state !== 'typing');
           this.agents.forEach((ag, idx) => {
@@ -1090,16 +1331,15 @@
               ag.breakTimer--;
               if (ag.breakTimer <= 0 && !someoneWalking) {
                 ag.state = 'walking_to_break';
-                ag.targetSpot = idx % 2 === 0 ? this.coffeeSpot : this.coolerSpot;
-                ag.sipTimer = 130;
+                ag.sipTimer = 110;
               }
             } else if (ag.state === 'walking_to_break') {
-              const dx = ag.targetSpot.x - ag.x;
-              const dy = ag.targetSpot.y - ag.y;
+              const dx = this.loungeSpot.x - ag.x;
+              const dy = this.loungeSpot.y - ag.y;
               const dist = Math.hypot(dx, dy);
               if (dist > 2) {
-                ag.x += (dx / dist) * 0.85;
-                ag.y += (dy / dist) * 0.85;
+                ag.x += (dx / dist) * 0.9;
+                ag.y += (dy / dist) * 0.9;
               } else {
                 ag.state = 'sipping';
               }
@@ -1113,13 +1353,13 @@
               const dy = ag.homeY - ag.y;
               const dist = Math.hypot(dx, dy);
               if (dist > 2) {
-                ag.x += (dx / dist) * 0.95;
-                ag.y += (dy / dist) * 0.95;
+                ag.x += (dx / dist) * 1.0;
+                ag.y += (dy / dist) * 1.0;
               } else {
                 ag.x = ag.homeX;
                 ag.y = ag.homeY;
                 ag.state = 'typing';
-                ag.breakTimer = 380 + idx * 140;
+                ag.breakTimer = 460 + idx * 150;
               }
             }
           });
@@ -1133,170 +1373,232 @@
 
       drawBackground() {
         const ctx = this.ctx;
-        this.drawRect(0, 44, this.vw, this.vh - 44, '#646b73');
+
+        // Bright Google-studio light maple floor with subtle tiles
+        this.drawRect(0, 42, this.vw, this.vh - 42, '#f3efe6');
         for (let gx = 0; gx < this.vw; gx += 16) {
-          for (let gy = 44; gy < this.vh; gy += 16) {
+          for (let gy = 42; gy < this.vh; gy += 16) {
             if (((gx + gy) / 16) % 2 === 0) {
-              this.drawRect(gx, gy, 16, 16, '#5c636b');
+              this.drawRect(gx, gy, 16, 16, '#ebe5d8');
             }
           }
         }
 
-        this.drawRect(495, 44, 145, this.vh - 44, '#8c6239');
-        for (let wy = 44; wy < this.vh; wy += 8) {
-          this.drawRect(495, wy, 145, 1, '#6e4b2a');
-        }
+        // Vibrant Playful Rugs (Google-inspired Blue, Yellow, Green, Red accents)
+        this.drawRect(56, 62, 210, 144, '#dbeafe');
+        this.drawRect(56, 62, 210, 3, '#3b82f6');
+        this.drawRect(414, 62, 105, 144, '#dcfce7');
+        this.drawRect(414, 62, 105, 3, '#22c55e');
 
-        this.drawRect(0, 0, this.vw, 44, '#dfd8c8');
-        this.drawRect(0, 40, this.vw, 4, '#94a3b8');
+        // Top studio wall with bright windows & vibrant Google-palette banner
+        this.drawRect(0, 0, this.vw, 42, '#fffdf7');
+        this.drawRect(0, 38, this.vw, 4, '#cbd5e1');
 
-        const winPositions = [38, 175, 315];
-        winPositions.forEach(wx => {
-          this.drawRect(wx - 2, 6, 74, 30, '#475569');
-          this.drawRect(wx, 8, 70, 26, '#bae6fd');
-          this.drawRect(wx, 24, 70, 10, '#4ade80');
-          this.drawRect(wx + 10, 17, 10, 10, '#15803d');
-          this.drawRect(wx + 46, 15, 12, 12, '#166534');
-          this.drawRect(wx + 34, 8, 2, 26, '#475569');
-          this.drawRect(wx, 8, 70, 3, '#f8fafc');
+        [32, 148, 264, 380].forEach(wx => {
+          this.drawRect(wx, 5, 68, 28, '#e0f2fe');
+          this.drawRect(wx, 23, 68, 10, '#86efac');
+          this.drawRect(wx + 33, 5, 2, 28, '#94a3b8');
+          this.drawRect(wx, 5, 68, 2, '#4285f4');
         });
 
-        this.drawRect(408, 9, 72, 24, '#1e3a8a');
-        this.drawRect(410, 11, 68, 20, '#172554');
-        ctx.fillStyle = '#ffffff';
+        // Vibrant Studio Sign
+        this.drawRect(466, 7, 112, 24, '#1e293b');
+        this.drawRect(468, 9, 108, 20, '#0f172a');
         ctx.font = 'bold 7px monospace';
-        ctx.fillText('MUNDER DIFFLIN', 413, 20);
-        ctx.fillStyle = '#93c5fd';
-        ctx.font = '6px monospace';
-        ctx.fillText('@HumanStoryClips', 413, 28);
+        this.drawRect(472, 13, 14, 2, '#4285f4');
+        this.drawRect(488, 13, 14, 2, '#ea4335');
+        this.drawRect(504, 13, 14, 2, '#fbbc05');
+        this.drawRect(520, 13, 14, 2, '#34a853');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('GEMINI CORE STUDIO', 472, 24);
 
-        this.drawPlant(20, 48);
-        this.drawPlant(474, 48);
-        this.drawPlant(20, 188);
+        // Fun Studio Props: Ping-pong / beanbag corner & vibrant plants
+        this.drawPlant(12, 46, '#22c55e');
+        this.drawPlant(12, 206, '#16a34a');
+        this.drawPlant(526, 46, '#10b981');
 
-        this.drawRect(512, 46, 66, 22, '#475569');
-        this.drawRect(510, 44, 70, 4, '#cbd5e1');
-        this.drawRect(548, 30, 18, 16, '#1e293b');
-        this.drawRect(552, 34, 10, 8, '#78350f');
-        this.drawRect(561, 32, 2, 2, '#ef4444');
-        if (Math.floor(this.tick / 20) % 2 === 0) {
-          this.drawRect(555, 25, 2, 3, 'rgba(255,255,255,0.6)');
-        }
-        this.drawRect(592, 44, 16, 24, '#e2e8f0');
-        this.drawRect(594, 28, 12, 16, '#38bdf8');
-        this.drawRect(596, 30, 4, 10, '#bae6fd');
-        this.drawRect(596, 52, 3, 3, '#2563eb');
-        this.drawRect(601, 52, 3, 3, '#dc2626');
+        // Playful Beanbags in Lounge Corner
+        this.drawRect(552, 64, 18, 14, '#ea4335');
+        this.drawRect(554, 62, 14, 4, '#f87171');
+        this.drawRect(598, 64, 18, 14, '#fbbc05');
+        this.drawRect(600, 62, 14, 4, '#fde047');
 
-        this.drawRect(535, 148, 34, 22, '#d97706');
-        this.drawRect(537, 150, 30, 18, '#f59e0b');
-        this.drawRect(524, 153, 8, 12, '#334155');
-        this.drawRect(572, 153, 8, 12, '#334155');
+        // Coffee & Snack Bar
+        this.drawRect(556, 116, 62, 14, '#78350f');
+        this.drawRect(554, 114, 66, 3, '#d97706');
+        this.drawRect(574, 102, 12, 12, '#1e293b');
+        this.drawRect(577, 105, 6, 5, '#fbbf24');
+
+        // Connect Gemini Core Brain to all 6 Agents with subtle neural lines
+        ctx.save();
+        ctx.strokeStyle = this.workflowState === 'working' ? '#4285f4' : '#94a3b8';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        this.agents.forEach(ag => {
+          ctx.beginPath();
+          ctx.moveTo(this.coreBrain.x, this.coreBrain.y);
+          ctx.lineTo(ag.homeX, ag.homeY - 6);
+          ctx.stroke();
+        });
+        // Line to CEO Approval Desk
+        ctx.strokeStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.moveTo(this.coreBrain.x, this.coreBrain.y);
+        ctx.lineTo(this.ceoDesk.x, this.ceoDesk.y - 6);
+        ctx.stroke();
+        ctx.restore();
       }
 
-      drawPlant(x, y) {
-        this.drawRect(x + 3, y + 8, 10, 8, '#b45309');
-        this.drawRect(x + 2, y + 6, 12, 3, '#92400e');
-        this.drawRect(x + 1, y, 6, 7, '#16a34a');
-        this.drawRect(x + 7, y - 2, 7, 8, '#22c55e');
-        this.drawRect(x + 4, y - 4, 6, 6, '#4ade80');
+      drawPlant(x, y, leafColor) {
+        this.drawRect(x + 3, y + 8, 10, 8, '#ea580c');
+        this.drawRect(x + 2, y + 6, 12, 3, '#c2410c');
+        this.drawRect(x + 1, y, 6, 7, leafColor);
+        this.drawRect(x + 7, y - 2, 7, 8, '#4ade80');
+        this.drawRect(x + 4, y - 4, 6, 6, '#86efac');
       }
 
-      drawCubicleAndDesk(ag) {
+      drawGeminiCoreBrain() {
+        const cx = this.coreBrain.x;
+        const cy = this.coreBrain.y;
+        const pulse = Math.sin(this.tick * 0.08) * 2;
+        const isHovered = this.hoveredTarget === 'gemini_core';
+
+        // Pedestal base
+        this.drawRect(cx - 22, cy + 16, 44, 10, '#1e293b');
+        this.drawRect(cx - 18, cy + 14, 36, 3, '#4285f4');
+
+        // Glowing aura ring
+        this.drawRect(cx - 24, cy - 22 + pulse * 0.5, 48, 36, isHovered ? 'rgba(66,133,244,0.25)' : 'rgba(139,92,246,0.14)');
+
+        // Big Fun Brain Lobes (Left & Right hemispheres in vibrant Gemini blue/violet/teal)
+        const by = Math.round(cy - 14 + pulse * 0.5);
+        this.drawRect(cx - 18, by, 17, 22, '#6366f1');
+        this.drawRect(cx + 1, by, 17, 22, '#3b82f6');
+        this.drawRect(cx - 16, by - 3, 14, 6, '#a855f7');
+        this.drawRect(cx + 2, by - 3, 14, 6, '#06b6d4');
+
+        // Brain folds / wrinkles
+        this.drawRect(cx - 13, by + 5, 8, 2, '#c4b5fd');
+        this.drawRect(cx - 12, by + 11, 9, 2, '#93c5fd');
+        this.drawRect(cx + 5, by + 5, 8, 2, '#67e8f9');
+        this.drawRect(cx + 4, by + 11, 9, 2, '#fde047');
+
+        // Gemini 4-point sparkle badge in center
+        const sp = Math.floor(this.tick / 8) % 2 === 0 ? '#ffffff' : '#fde047';
+        this.drawRect(cx - 2, by + 6, 4, 8, sp);
+        this.drawRect(cx - 4, by + 8, 8, 4, sp);
+
+        // Label
+        this.ctx.fillStyle = '#0f172a';
+        this.ctx.font = 'bold 6px monospace';
+        this.ctx.fillText('GEMINI CORE BRAIN', cx - 34, cy + 35);
+      }
+
+      drawCeoDesk() {
+        const x = this.ceoDesk.x;
+        const y = this.ceoDesk.y;
+        const isHovered = this.hoveredTarget === 'ceo_desk';
+
+        // Golden CEO Executive Desk
+        this.drawRect(x - 36, y - 10, 72, 22, '#1e293b');
+        this.drawRect(x - 38, y - 12, 76, 4, isHovered ? '#fde047' : '#f59e0b');
+        this.drawRect(x - 24, y - 22, 18, 10, '#38bdf8');
+        this.drawRect(x + 8, y - 19, 14, 7, '#fef08a');
+
+        // Gold Crown over CEO Desk
+        const cy = Math.round(y - 31 + Math.sin(this.tick * 0.1) * 1.5);
+        this.drawRect(x - 7, cy, 14, 6, '#facc15');
+        this.drawRect(x - 7, cy - 2, 3, 2, '#facc15');
+        this.drawRect(x - 1, cy - 3, 3, 3, '#ef4444');
+        this.drawRect(x + 4, cy - 2, 3, 2, '#facc15');
+
+        this.ctx.fillStyle = '#0f172a';
+        this.ctx.font = 'bold 6px monospace';
+        this.ctx.fillText('YOU (CEO APPROVAL)', x - 36, y + 21);
+      }
+
+      drawDesk(ag) {
         const x = ag.homeX;
         const y = ag.homeY;
-        const isHighlighted = (this.activeAgent === ag.id) || (this.selectedAgent === ag.id) || (this.hoveredAgent === ag.id);
+        const isHighlighted = (this.activeAgent === ag.id) || (this.selectedAgent === ag.id) || (this.hoveredTarget === ag.id);
 
-        this.drawRect(x - 42, y - 34, 84, 6, isHighlighted ? '#2563eb' : '#94a3b8');
-        this.drawRect(x - 42, y - 34, 4, 44, isHighlighted ? '#2563eb' : '#94a3b8');
+        // Crisp modern desk
+        this.drawRect(x - 28, y - 12, 56, 16, '#b47b44');
+        this.drawRect(x - 28, y - 12, 56, 3, isHighlighted ? '#3b82f6' : '#d9a066');
 
-        this.drawRect(x - 36, y - 16, 72, 20, '#b47b44');
-        this.drawRect(x - 36, y - 16, 72, 3, '#d49a62');
-        this.drawRect(x - 36, y + 4, 72, 4, '#784b21');
+        // Monitor
+        const glow = (this.activeAgent === ag.id)
+          ? (Math.floor(this.tick / 5) % 2 === 0 ? '#38bdf8' : '#34d399')
+          : '#60a5fa';
+        this.drawRect(x - 10, y - 23, 20, 11, '#1e293b');
+        this.drawRect(x - 8, y - 21, 16, 7, glow);
 
-        const monitorGlow = (this.activeAgent === ag.id)
-          ? (Math.floor(this.tick / 6) % 2 === 0 ? '#38bdf8' : '#34d399')
-          : (ag.state === 'typing' ? '#60a5fa' : '#334155');
-
-        this.drawRect(x - 14, y - 27, 22, 13, '#1e293b');
-        this.drawRect(x - 12, y - 25, 18, 9, monitorGlow);
-        this.drawRect(x - 5, y - 14, 4, 3, '#475569');
-
-        this.drawRect(x + 11, y - 28, 10, 14, '#1e293b');
-        this.drawRect(x + 12, y - 26, 8, 10, this.activeAgent === ag.id ? '#fde047' : '#93c5fd');
-
-        this.drawRect(x - 30, y - 13, 10, 7, '#f8fafc');
-        this.drawRect(x - 28, y - 11, 6, 1, '#94a3b8');
-        this.drawRect(x + 25, y - 12, 5, 6, '#ffffff');
-
-        this.ctx.fillStyle = isHighlighted ? '#fef08a' : '#e2e8f0';
+        // Name & Role tag
+        this.ctx.fillStyle = isHighlighted ? '#1d4ed8' : '#334155';
         this.ctx.font = 'bold 6px monospace';
-        this.ctx.fillText(ag.name.toUpperCase(), x - 34, y + 17);
+        this.ctx.fillText(`${ag.name.toUpperCase()}`, x - 24, y + 13);
       }
 
       drawAgent(ag) {
         const isTyping = ag.state === 'typing';
         const isWorking = this.activeAgent === ag.id;
         const bob = isTyping
-          ? Math.sin(this.tick * (isWorking ? 0.55 : 0.16)) * 1.4
-          : Math.sin(this.tick * 0.35) * 1.8;
+          ? Math.sin(this.tick * (isWorking ? 0.55 : 0.16)) * 1.3
+          : Math.sin(this.tick * 0.35) * 1.6;
 
         const px = Math.round(ag.x);
         const py = Math.round(ag.y + bob);
 
         if (ag.state === 'typing') {
-          this.drawRect(px - 8, py - 4, 16, 12, '#1e293b');
-          this.drawRect(px - 6, py - 6, 12, 4, '#334155');
+          this.drawRect(px - 7, py - 3, 14, 10, '#334155');
         }
 
-        this.drawRect(px - 7, Math.round(ag.y) + 8, 14, 3, 'rgba(0,0,0,0.28)');
-        this.drawRect(px - 6, py - 7, 12, 11, ag.shirtColor);
+        // Shadow & Sharp Blazer/Shirt Torso
+        this.drawRect(px - 6, Math.round(ag.y) + 7, 12, 2, 'rgba(15,23,42,0.25)');
+        this.drawRect(px - 5, py - 6, 10, 10, ag.shirtColor);
 
         if (ag.tieColor) {
-          this.drawRect(px - 1, py - 6, 2, 8, ag.tieColor);
+          this.drawRect(px - 1, py - 5, 2, 7, ag.tieColor);
         }
 
         const armOffset = isTyping ? (Math.floor(this.tick / (isWorking ? 3 : 9)) % 2) : 0;
-        this.drawRect(px - 8, py - 6 - armOffset, 3, 7, ag.shirtColor);
-        this.drawRect(px + 5, py - 6 + armOffset, 3, 7, ag.shirtColor);
+        this.drawRect(px - 7, py - 5 - armOffset, 2, 6, ag.shirtColor);
+        this.drawRect(px + 5, py - 5 + armOffset, 2, 6, ag.shirtColor);
 
         if (ag.state === 'sipping') {
-          this.drawRect(px + 7, py - 10, 4, 5, '#ffffff');
+          this.drawRect(px + 6, py - 9, 4, 4, '#ffffff');
         }
 
-        this.drawRect(px - 5, py - 17, 10, 10, '#fcd5b5');
+        // Refined Head & Hair
+        this.drawRect(px - 4, py - 15, 8, 9, '#fcd5b5');
 
         if (ag.hairStyle === 'parted') {
-          this.drawRect(px - 6, py - 19, 12, 4, ag.hairColor);
-          this.drawRect(px - 1, py - 19, 2, 3, '#fcd5b5');
+          this.drawRect(px - 5, py - 17, 10, 3, ag.hairColor);
         } else if (ag.hairStyle === 'messy') {
-          this.drawRect(px - 6, py - 20, 12, 5, ag.hairColor);
-          this.drawRect(px - 4, py - 21, 4, 2, ag.hairColor);
+          this.drawRect(px - 5, py - 18, 10, 4, ag.hairColor);
         } else if (ag.hairStyle === 'ponytail') {
-          this.drawRect(px - 6, py - 19, 12, 4, ag.hairColor);
-          this.drawRect(px + 5, py - 16, 4, 8, ag.hairColor);
+          this.drawRect(px - 5, py - 17, 10, 3, ag.hairColor);
+          this.drawRect(px + 4, py - 14, 3, 7, ag.hairColor);
         } else if (ag.hairStyle === 'long') {
-          this.drawRect(px - 6, py - 19, 12, 4, ag.hairColor);
-          this.drawRect(px - 7, py - 16, 3, 12, ag.hairColor);
-          this.drawRect(px + 4, py - 16, 3, 12, ag.hairColor);
+          this.drawRect(px - 5, py - 17, 10, 3, ag.hairColor);
+          this.drawRect(px - 6, py - 14, 2, 10, ag.hairColor);
+          this.drawRect(px + 4, py - 14, 2, 10, ag.hairColor);
         }
 
         if (ag.glasses) {
-          this.drawRect(px - 4, py - 13, 4, 3, '#1e293b');
-          this.drawRect(px + 1, py - 13, 4, 3, '#1e293b');
-          this.drawRect(px - 3, py - 12, 2, 1, '#e0f2fe');
-          this.drawRect(px + 2, py - 12, 2, 1, '#e0f2fe');
+          this.drawRect(px - 3, py - 12, 3, 2, '#0f172a');
+          this.drawRect(px + 1, py - 12, 3, 2, '#0f172a');
         } else {
-          this.drawRect(px - 3, py - 13, 2, 2, '#1e293b');
-          this.drawRect(px + 2, py - 13, 2, 2, '#1e293b');
+          this.drawRect(px - 2, py - 12, 2, 2, '#0f172a');
+          this.drawRect(px + 1, py - 12, 2, 2, '#0f172a');
         }
 
-        const showBubble = isWorking || (this.hoveredAgent === ag.id) || (ag.state === 'sipping');
+        const showBubble = isWorking || (this.hoveredTarget === ag.id) || (ag.state === 'sipping');
         if (showBubble) {
           const text = isWorking
             ? ag.workSpeech
             : (ag.state === 'sipping' ? 'Coffee break ☕' : ag.idleSpeech);
-          this.drawSpeechBubble(px, py - 24, text, isWorking);
+          this.drawSpeechBubble(px, py - 21, text, isWorking);
         }
       }
 
@@ -1304,8 +1606,8 @@
         const ctx = this.ctx;
         ctx.font = 'bold 6px monospace';
         const textWidth = ctx.measureText(text).width;
-        const bw = Math.max(46, textWidth + 10);
-        const bh = 14;
+        const bw = Math.max(44, textWidth + 10);
+        const bh = 13;
         const bx = Math.max(4, Math.min(this.vw - bw - 4, Math.round(cx - bw / 2)));
         const by = Math.max(3, Math.round(bottomY - bh));
 
@@ -1314,10 +1616,8 @@
         ctx.lineWidth = 1;
         ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
 
-        this.drawRect(cx - 2, by + bh, 4, 2, isUrgent ? '#fef08a' : '#ffffff');
-
         ctx.fillStyle = '#0f172a';
-        ctx.fillText(text, bx + 5, by + 9);
+        ctx.fillText(text, bx + 5, by + 8);
       }
 
       drawPacketAndParticles() {
@@ -1325,22 +1625,23 @@
 
         if (this.packet.active) {
           const px = Math.round(this.packet.x);
-          const py = Math.round(this.packet.y - Math.sin(this.tick * 0.4) * 5);
-          this.drawRect(px - 6, py - 4, 12, 9, '#ffffff');
-          this.drawRect(px - 4, py - 2, 8, 1, '#2563eb');
-          this.drawRect(px - 4, py + 1, 6, 1, '#64748b');
+          const py = Math.round(this.packet.y - Math.sin(this.tick * 0.4) * 4);
+          this.drawRect(px - 5, py - 4, 10, 8, '#ffffff');
+          this.drawRect(px - 3, py - 2, 6, 1, '#3b82f6');
         }
 
         this.particles.forEach(p => {
           const px = Math.round(p.x);
           const py = Math.round(p.y);
           if (p.type === 'check') {
-            this.drawRect(px - 5, py - 5, 11, 11, '#10b981');
+            this.drawRect(px - 4, py - 4, 9, 9, '#10b981');
             ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 8px monospace';
-            ctx.fillText('✓', px - 2, py + 3);
+            ctx.font = 'bold 7px monospace';
+            ctx.fillText('✓', px - 2, py + 2);
+          } else if (p.type === 'crown') {
+            this.drawRect(px - 4, py - 2, 8, 5, '#facc15');
           } else {
-            this.drawRect(px, py, 3, 3, '#facc15');
+            this.drawRect(px, py, 3, 3, '#4285f4');
           }
         });
       }
@@ -1352,7 +1653,9 @@
         ctx.imageSmoothingEnabled = false;
 
         this.drawBackground();
-        this.agents.forEach(ag => this.drawCubicleAndDesk(ag));
+        this.agents.forEach(ag => this.drawDesk(ag));
+        this.drawGeminiCoreBrain();
+        this.drawCeoDesk();
 
         const sortedAgents = [...this.agents].sort((a, b) => a.y - b.y);
         sortedAgents.forEach(ag => this.drawAgent(ag));
