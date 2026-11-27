@@ -96,6 +96,9 @@
         <button onclick="openRoadmapModal()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold px-2.5 py-2 rounded-lg transition" title="View $0 Monetization Roadmap">
           Roadmap
         </button>
+        <button onclick="lockCeoGate()" class="bg-slate-700 hover:bg-amber-500 hover:text-slate-950 text-amber-300 text-xs font-semibold px-2.5 py-2 rounded-lg transition" title="Lock CEO Studio">
+          Lock
+        </button>
       </div>
     </div>
   </header>
@@ -572,39 +575,123 @@
     <span id="toast-message">Copied to clipboard!</span>
   </div>
 
-  <!-- Monetization Roadmap Modal -->
-  <div id="roadmap-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 border border-stone-300 shadow-2xl space-y-4">
+  <!-- $0 Monetization Roadmap Modal for @HumanStoryClips -->
+  <div id="roadmap-modal" class="fixed inset-0 z-50 hidden bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 border-2 border-blue-800 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-stone-200 pb-3">
-        <h3 class="text-base font-extrabold text-slate-900">@HumanStoryClips — $0 Monetization Roadmap</h3>
-        <button onclick="closeRoadmapModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg px-2">&times;</button>
+        <div>
+          <div class="text-[11px] font-mono uppercase tracking-wider font-bold text-blue-800">@HumanStoryClips Game Plan</div>
+          <h3 class="text-base font-extrabold text-slate-900">$0 Monetization Roadmap</h3>
+        </div>
+        <button onclick="closeRoadmapModal()" class="text-slate-500 hover:text-slate-900 font-bold text-lg px-2">✕</button>
       </div>
-      <div class="space-y-3 text-xs sm:text-sm text-slate-700">
-        <div class="p-3 rounded-xl bg-paper border border-stone-200">
-          <div class="font-bold text-blue-900">Phase 1: Days 1–15 (Consistency &amp; Muscle Memory)</div>
-          <p class="mt-1">Post 1 Short per day using this dashboard. Focus only on cutting a 40-second emotional moment + adding a bold top hook + YouTube's free built-in captions.</p>
+
+      <div class="space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <div class="bg-paper rounded-xl p-3 border border-stone-200">
+          <strong class="text-slate-900">Phase 1 (Days 1–30):</strong> Post 1 Short a day (35–50s) using CapCut Free + YouTube's built-in free captions. Focus on strong 3-second hooks and clean cuts.
         </div>
-        <div class="p-3 rounded-xl bg-paper border border-stone-200">
-          <div class="font-bold text-blue-900">Phase 2: Days 16–45 (Spot Your Breakout Format)</div>
-          <p class="mt-1">Check YouTube Studio Analytics &rarr; see which 2 Shorts got &gt;75% "Stayed to watch". Make 10 variations of that exact human story style.</p>
+        <div class="bg-paper rounded-xl p-3 border border-stone-200">
+          <strong class="text-slate-900">Phase 2 (Days 31–60):</strong> Double down on the story styles getting the highest swipe-through and retention, and post quick Community polls to build loyal fans.
         </div>
-        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
-          <div class="font-bold text-emerald-900">Phase 3: Days 46–90 (Unlock YPP Monetization)</div>
-          <p class="mt-1">Hit <strong>1,000 Subscribers + 10M Shorts Views</strong> (or 3,000 watch hours for early fan-funding tier). Zero dollars spent on software—100% profit yours.</p>
+        <div class="bg-paper rounded-xl p-3 border border-stone-200">
+          <strong class="text-slate-900">Phase 3 (Days 61–90+):</strong> Hit YouTube Partner Program requirements (1,000 subscribers + 10M valid Shorts views in 90 days or 4,000 watch hours) while keeping costs at $0.
         </div>
       </div>
-      <div class="text-right pt-2">
-        <button onclick="closeRoadmapModal()" class="bg-blue-800 hover:bg-blue-700 text-white text-xs font-bold px-5 py-2.5 rounded-xl">
-          Back to Office
+
+      <div class="flex justify-end pt-1">
+        <button onclick="closeRoadmapModal()" class="bg-blue-800 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+          Back to Studio
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Strict CEO Passcode Gate (Requires exact passcode: ILYGemini44) -->
+  <div id="ceo-lock-modal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 border-2 border-amber-400 shadow-2xl space-y-4">
+      <div class="border-b border-stone-200 pb-3">
+        <div class="text-[11px] font-mono uppercase tracking-wider font-bold text-amber-700">👑 Executive Security Checkpoint</div>
+        <h3 class="text-base font-extrabold text-slate-900">@HumanStoryClips — CEO Passcode</h3>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        Enter your CEO passcode to access the Gemini Core &amp; 6-Agent studio. <span class="font-mono text-slate-800">(Hint: <code class="bg-paperDark px-1.5 py-0.5 rounded">WHO IS YOUR bestfriend?</code>)</span>
+      </p>
+
+      <form onsubmit="handleCeoPasscodeSubmit(event)" class="space-y-3">
+        <input
+          id="ceo-passcode-input"
+          type="password"
+          placeholder="Enter CEO passcode..."
+          autocomplete="off"
+          class="w-full rounded-xl border border-stone-300 bg-paper px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-700 focus:bg-white"
+        />
+        <p id="ceo-passcode-error" class="hidden text-xs font-semibold text-rose-600">
+          Incorrect passcode — try again! Hint: <code class="font-mono">WHO IS YOUR bestfriend?</code>
+        </p>
+        <div class="flex items-center justify-end pt-1">
+          <button type="submit" class="w-full px-5 py-2.5 rounded-xl text-xs font-bold bg-blue-800 hover:bg-blue-700 text-white transition">
+            Unlock Studio
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
   <script>
     // State & Persistence
     const STORAGE_KEY = 'humanstoryclips_shorts_count';
+    const CEO_UNLOCK_KEY = 'humanstoryclips_ceo_unlocked';
+    const DEFAULT_CEO_PASSCODE = 'ILYGemini44';
     let shortsCount = 0;
+
+    function initCeoGate() {
+      try {
+        if (sessionStorage.getItem(CEO_UNLOCK_KEY) !== '1') {
+          const modal = document.getElementById('ceo-lock-modal');
+          const inp = document.getElementById('ceo-passcode-input');
+          if (inp) inp.value = '';
+          modal.classList.remove('hidden');
+          setTimeout(() => {
+            if (inp) inp.focus();
+          }, 50);
+        }
+      } catch (e) {}
+    }
+
+    function lockCeoGate() {
+      try {
+        sessionStorage.removeItem(CEO_UNLOCK_KEY);
+      } catch (e) {}
+      const errEl = document.getElementById('ceo-passcode-error');
+      if (errEl) errEl.classList.add('hidden');
+      initCeoGate();
+      showToast('CEO Studio locked.');
+    }
+
+    function handleCeoPasscodeSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById('ceo-passcode-input');
+      const errEl = document.getElementById('ceo-passcode-error');
+      const val = (input.value || '').trim();
+
+      if (val === DEFAULT_CEO_PASSCODE) {
+        errEl.classList.add('hidden');
+        unlockCeoGate();
+      } else {
+        errEl.classList.remove('hidden');
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    function unlockCeoGate() {
+      try {
+        sessionStorage.setItem(CEO_UNLOCK_KEY, '1');
+      } catch (e) {}
+      document.getElementById('ceo-lock-modal').classList.add('hidden');
+      showToast('Passcode accepted — welcome to your studio, CEO!');
+    }
 
     function loadStats() {
       try {
@@ -1674,6 +1761,7 @@
     // Initialize on load
     window.addEventListener('DOMContentLoaded', () => {
       loadStats();
+      initCeoGate();
       const initialData = generateAgentOutputs(document.getElementById('topic-input').value);
       renderOutputs(initialData);
 
