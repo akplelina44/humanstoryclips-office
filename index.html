@@ -1103,14 +1103,14 @@
     }
 
     // =========================================================================
-    // VIBRANT GOOGLE-INSPIRED PIXEL STUDIO WITH GEMINI CORE BRAIN & CEO DESK
+    // ISOMETRIC PIXEL STUDIO WITH GEMINI CORE BRAIN & OPPOSITE CEO DESK
     // =========================================================================
     class PixelOfficeSimulation {
       constructor(canvasId) {
         this.canvas = document.getElementById(canvasId);
         this.ctx = this.canvas.getContext('2d');
         this.vw = 680;
-        this.vh = 250;
+        this.vh = 340;
         this.tick = 0;
         this.workflowState = 'idle';
         this.activeAgent = null;
@@ -1118,17 +1118,37 @@
         this.hoveredTarget = null;
         this.celebrateTimer = 0;
 
+        // Isometric projection origin (top-center of the diamond floor)
+        this.originX = 340;
+        this.originY = 74;
+        this.tileW = 24;
+        this.tileH = 12;
+
+        // Gemini Core Brain mounted on the back-right wall (whiteboard spot)
         this.coreBrain = {
           id: 'gemini_core',
-          x: 340,
-          y: 126
+          gx: 6.2,
+          gy: 0.3,
+          x: 0,
+          y: 0
         };
 
+        // CEO Desk at the opposite far end of the room (front-left corner)
         this.ceoDesk = {
           id: 'ceo_desk',
-          x: 590,
-          y: 186
+          gx: 1.8,
+          gy: 8.6,
+          x: 0,
+          y: 0
         };
+
+        const initialCore = this.isoToScreen(this.coreBrain.gx, this.coreBrain.gy);
+        this.coreBrain.x = initialCore.x;
+        this.coreBrain.y = initialCore.y;
+
+        const initialCeo = this.isoToScreen(this.ceoDesk.gx, this.ceoDesk.gy);
+        this.ceoDesk.x = initialCeo.x;
+        this.ceoDesk.y = initialCeo.y;
 
         this.packet = {
           active: false,
@@ -1139,19 +1159,17 @@
         };
 
         this.particles = [];
-        this.loungeSpot = { x: 575, y: 84 };
+        this.loungeSpot = { gx: 8.4, gy: 4.5 };
 
-        // 6 Streamlined Agents arranged around the central Gemini Core Brain
-        this.agents = [
+        // 6 Streamlined Agents positioned on isometric desks across the room
+        const agentDefs = [
           {
             id: 'dwight',
             name: 'Dwight',
             role: 'Clips & B-Roll',
             tab: 'research',
-            homeX: 105,
-            homeY: 92,
-            x: 105,
-            y: 92,
+            gx: 2.3,
+            gy: 2.5,
             hairColor: '#4a2c18',
             hairStyle: 'parted',
             shirtColor: '#facc15',
@@ -1159,7 +1177,6 @@
             glasses: true,
             idleSpeech: 'Clips & B-roll ready!',
             workSpeech: 'Hunting clips & B-roll...',
-            state: 'typing',
             breakTimer: 210
           },
           {
@@ -1167,10 +1184,8 @@
             name: 'Jim',
             role: '3s Hook & Cover',
             tab: 'script',
-            homeX: 215,
-            homeY: 92,
-            x: 215,
-            y: 92,
+            gx: 4.6,
+            gy: 2.5,
             hairColor: '#3b2314',
             hairStyle: 'messy',
             shirtColor: '#60a5fa',
@@ -1178,7 +1193,6 @@
             glasses: false,
             idleSpeech: '3s hook & cover set',
             workSpeech: 'Writing hook & cover...',
-            state: 'typing',
             breakTimer: 430
           },
           {
@@ -1186,10 +1200,8 @@
             name: 'Pam',
             role: '$0 CapCut',
             tab: 'capcut',
-            homeX: 105,
-            homeY: 182,
-            x: 105,
-            y: 182,
+            gx: 2.3,
+            gy: 5.5,
             hairColor: '#6b3e26',
             hairStyle: 'ponytail',
             shirtColor: '#f472b6',
@@ -1197,7 +1209,6 @@
             glasses: false,
             idleSpeech: '$0 CapCut steps ready',
             workSpeech: 'Prepping CapCut free...',
-            state: 'typing',
             breakTimer: 620
           },
           {
@@ -1205,10 +1216,8 @@
             name: 'Kelly',
             role: 'SEO & Growth',
             tab: 'seo',
-            homeX: 215,
-            homeY: 182,
-            x: 215,
-            y: 182,
+            gx: 4.6,
+            gy: 5.5,
             hairColor: '#18181b',
             hairStyle: 'long',
             shirtColor: '#e879f9',
@@ -1216,7 +1225,6 @@
             glasses: false,
             idleSpeech: 'Viral tags & poll!',
             workSpeech: 'Boosting SEO & growth!',
-            state: 'typing',
             breakTimer: 340
           },
           {
@@ -1224,10 +1232,8 @@
             name: 'Oscar',
             role: 'Planner',
             tab: 'planner',
-            homeX: 465,
-            homeY: 92,
-            x: 465,
-            y: 92,
+            gx: 6.9,
+            gy: 3.4,
             hairColor: '#27272a',
             hairStyle: 'parted',
             shirtColor: '#34d399',
@@ -1235,7 +1241,6 @@
             glasses: true,
             idleSpeech: 'Peak hours mapped',
             workSpeech: 'Scheduling upload...',
-            state: 'typing',
             breakTimer: 510
           },
           {
@@ -1243,10 +1248,8 @@
             name: 'Angela',
             role: 'Quality QC',
             tab: 'qc',
-            homeX: 465,
-            homeY: 182,
-            x: 465,
-            y: 182,
+            gx: 6.9,
+            gy: 6.3,
             hairColor: '#eab308',
             hairStyle: 'ponytail',
             shirtColor: '#cbd5e1',
@@ -1254,21 +1257,41 @@
             glasses: false,
             idleSpeech: 'QC clean for CEO!',
             workSpeech: 'Auditing QC & rights...',
-            state: 'typing',
             breakTimer: 290
           }
         ];
+
+        this.agents = agentDefs.map(def => {
+          const pos = this.isoToScreen(def.gx, def.gy);
+          return {
+            ...def,
+            homeGx: def.gx,
+            homeGy: def.gy,
+            x: pos.x,
+            y: pos.y,
+            state: 'typing',
+            sipTimer: 0
+          };
+        });
 
         this.setupCanvasSize();
         window.addEventListener('resize', () => this.setupCanvasSize());
         this.bindPointerEvents();
       }
 
+      // Convert isometric grid coordinates (gx, gy) to virtual canvas (x, y)
+      isoToScreen(gx, gy) {
+        return {
+          x: this.originX + (gx - gy) * this.tileW,
+          y: this.originY + (gx + gy) * this.tileH
+        };
+      }
+
       setupCanvasSize() {
         const rect = this.canvas.getBoundingClientRect();
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         this.canvas.width = Math.max(320, Math.floor(rect.width * dpr));
-        this.canvas.height = Math.max(220, Math.floor(rect.height * dpr));
+        this.canvas.height = Math.max(240, Math.floor(rect.height * dpr));
         this.ctx.imageSmoothingEnabled = false;
       }
 
@@ -1284,13 +1307,13 @@
           const { vx, vy } = this.getVirtualCoords(e.clientX, e.clientY);
           let found = null;
 
-          if (Math.hypot(vx - this.coreBrain.x, vy - this.coreBrain.y) < 34) {
+          if (Math.hypot(vx - this.coreBrain.x, vy - (this.coreBrain.y - 16)) < 34) {
             found = 'gemini_core';
-          } else if (Math.abs(vx - this.ceoDesk.x) < 42 && Math.abs(vy - this.ceoDesk.y) < 28) {
+          } else if (Math.hypot(vx - this.ceoDesk.x, vy - this.ceoDesk.y) < 38) {
             found = 'ceo_desk';
           } else {
             for (const ag of this.agents) {
-              if (Math.abs(vx - ag.x) < 26 && Math.abs(vy - (ag.y - 6)) < 24) {
+              if (Math.hypot(vx - ag.x, vy - (ag.y - 8)) < 26) {
                 found = ag.id;
                 break;
               }
@@ -1304,19 +1327,19 @@
         this.canvas.addEventListener('click', (e) => {
           const { vx, vy } = this.getVirtualCoords(e.clientX, e.clientY);
 
-          if (Math.hypot(vx - this.coreBrain.x, vy - this.coreBrain.y) < 36) {
+          if (Math.hypot(vx - this.coreBrain.x, vy - (this.coreBrain.y - 16)) < 36) {
             runAllAgents();
             return;
           }
 
-          if (Math.abs(vx - this.ceoDesk.x) < 44 && Math.abs(vy - this.ceoDesk.y) < 30) {
+          if (Math.hypot(vx - this.ceoDesk.x, vy - this.ceoDesk.y) < 40) {
             selectTab('qc', true);
             showToast('Opened CEO Approval Desk — final sign-off is yours!');
             return;
           }
 
           for (const ag of this.agents) {
-            if (Math.abs(vx - ag.x) < 28 && Math.abs(vy - (ag.y - 6)) < 26) {
+            if (Math.hypot(vx - ag.x, vy - (ag.y - 8)) < 28) {
               selectTab(ag.tab, true);
               showToast(`Opened ${ag.name}'s desk (${ag.role})`);
               break;
@@ -1329,8 +1352,9 @@
         this.workflowState = 'working';
         this.celebrateTimer = 0;
         this.agents.forEach(ag => {
-          ag.x = ag.homeX;
-          ag.y = ag.homeY;
+          const home = this.isoToScreen(ag.homeGx, ag.homeGy);
+          ag.x = home.x;
+          ag.y = home.y;
           ag.state = 'typing';
         });
       }
@@ -1340,12 +1364,12 @@
         if (!target) return;
         this.activeAgent = agentId;
 
-        // Brief pulses from Gemini Core Brain to the active agent
+        const home = this.isoToScreen(target.homeGx, target.homeGy);
         this.packet.active = true;
         this.packet.x = this.coreBrain.x;
-        this.packet.y = this.coreBrain.y;
-        this.packet.targetX = target.homeX;
-        this.packet.targetY = target.homeY - 10;
+        this.packet.y = this.coreBrain.y - 12;
+        this.packet.targetX = home.x;
+        this.packet.targetY = home.y - 14;
       }
 
       finishWorkflow() {
@@ -1353,18 +1377,18 @@
         this.activeAgent = null;
         this.celebrateTimer = 160;
 
-        // Send final brief packet to the CEO Desk!
+        // Send final brief packet from Gemini Core to the CEO Desk at the far end!
         this.packet.active = true;
         this.packet.x = this.coreBrain.x;
-        this.packet.y = this.coreBrain.y;
+        this.packet.y = this.coreBrain.y - 12;
         this.packet.targetX = this.ceoDesk.x;
-        this.packet.targetY = this.ceoDesk.y - 10;
+        this.packet.targetY = this.ceoDesk.y - 14;
 
         this.agents.forEach(ag => {
           for (let i = 0; i < 3; i++) {
             this.particles.push({
-              x: ag.homeX + (Math.random() * 20 - 10),
-              y: ag.homeY - 20,
+              x: ag.x + (Math.random() * 18 - 9),
+              y: ag.y - 22,
               vy: -0.35 - Math.random() * 0.3,
               life: 80 + Math.random() * 30,
               type: i === 0 ? 'check' : 'sparkle'
@@ -1374,10 +1398,10 @@
       }
 
       ceoStampApproval() {
-        for (let i = 0; i < 12; i++) {
+        for (let i = 0; i < 14; i++) {
           this.particles.push({
-            x: this.ceoDesk.x + (Math.random() * 34 - 17),
-            y: this.ceoDesk.y - 16,
+            x: this.ceoDesk.x + (Math.random() * 32 - 16),
+            y: this.ceoDesk.y - 20,
             vy: -0.45 - Math.random() * 0.4,
             life: 95 + Math.random() * 30,
             type: i % 2 === 0 ? 'crown' : 'sparkle'
@@ -1389,8 +1413,8 @@
         this.tick++;
 
         if (this.packet.active) {
-          this.packet.x += (this.packet.targetX - this.packet.x) * 0.2;
-          this.packet.y += (this.packet.targetY - this.packet.y) * 0.2;
+          this.packet.x += (this.packet.targetX - this.packet.x) * 0.16;
+          this.packet.y += (this.packet.targetY - this.packet.y) * 0.16;
           if (Math.hypot(this.packet.targetX - this.packet.x, this.packet.targetY - this.packet.y) < 2) {
             this.packet.active = false;
           }
@@ -1410,10 +1434,13 @@
           }
         }
 
-        // Gentle occasional coffee/lounge break in idle mode (1 agent at a time)
+        // Occasional coffee corner stroll in idle mode
         if (this.workflowState === 'idle') {
           const someoneWalking = this.agents.some(a => a.state !== 'typing');
+          const loungePos = this.isoToScreen(this.loungeSpot.gx, this.loungeSpot.gy);
+
           this.agents.forEach((ag, idx) => {
+            const homePos = this.isoToScreen(ag.homeGx, ag.homeGy);
             if (ag.state === 'typing') {
               ag.breakTimer--;
               if (ag.breakTimer <= 0 && !someoneWalking) {
@@ -1421,12 +1448,12 @@
                 ag.sipTimer = 110;
               }
             } else if (ag.state === 'walking_to_break') {
-              const dx = this.loungeSpot.x - ag.x;
-              const dy = this.loungeSpot.y - ag.y;
+              const dx = loungePos.x - ag.x;
+              const dy = loungePos.y - ag.y;
               const dist = Math.hypot(dx, dy);
               if (dist > 2) {
-                ag.x += (dx / dist) * 0.9;
-                ag.y += (dy / dist) * 0.9;
+                ag.x += (dx / dist) * 0.85;
+                ag.y += (dy / dist) * 0.85;
               } else {
                 ag.state = 'sipping';
               }
@@ -1436,17 +1463,17 @@
                 ag.state = 'returning';
               }
             } else if (ag.state === 'returning') {
-              const dx = ag.homeX - ag.x;
-              const dy = ag.homeY - ag.y;
+              const dx = homePos.x - ag.x;
+              const dy = homePos.y - ag.y;
               const dist = Math.hypot(dx, dy);
               if (dist > 2) {
-                ag.x += (dx / dist) * 1.0;
-                ag.y += (dy / dist) * 1.0;
+                ag.x += (dx / dist) * 0.95;
+                ag.y += (dy / dist) * 0.95;
               } else {
-                ag.x = ag.homeX;
-                ag.y = ag.homeY;
+                ag.x = homePos.x;
+                ag.y = homePos.y;
                 ag.state = 'typing';
-                ag.breakTimer = 460 + idx * 150;
+                ag.breakTimer = 480 + idx * 140;
               }
             }
           });
@@ -1458,206 +1485,388 @@
         this.ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
       }
 
-      drawBackground() {
+      drawIsoTile(gx, gy, fillColor, strokeColor = null) {
         const ctx = this.ctx;
+        const p0 = this.isoToScreen(gx, gy);
+        const p1 = this.isoToScreen(gx + 1, gy);
+        const p2 = this.isoToScreen(gx + 1, gy + 1);
+        const p3 = this.isoToScreen(gx, gy + 1);
 
-        // Bright Google-studio light maple floor with subtle tiles
-        this.drawRect(0, 42, this.vw, this.vh - 42, '#f3efe6');
-        for (let gx = 0; gx < this.vw; gx += 16) {
-          for (let gy = 42; gy < this.vh; gy += 16) {
-            if (((gx + gy) / 16) % 2 === 0) {
-              this.drawRect(gx, gy, 16, 16, '#ebe5d8');
-            }
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.lineTo(p3.x, p3.y);
+        ctx.closePath();
+        ctx.fillStyle = fillColor;
+        ctx.fill();
+
+        if (strokeColor) {
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+        }
+      }
+
+      // Draw a shaded 3D isometric box on the floor with crisp pixel-style ink outline
+      drawIsoBox(gx, gy, w, d, h, topCol, leftCol, rightCol) {
+        const ctx = this.ctx;
+        const t0 = this.isoToScreen(gx, gy);
+        const t1 = this.isoToScreen(gx + w, gy);
+        const t2 = this.isoToScreen(gx + w, gy + d);
+        const t3 = this.isoToScreen(gx, gy + d);
+
+        const b1 = { x: t1.x, y: t1.y + h };
+        const b2 = { x: t2.x, y: t2.y + h };
+        const b3 = { x: t3.x, y: t3.y + h };
+
+        // Left face
+        ctx.beginPath();
+        ctx.moveTo(t3.x, t3.y);
+        ctx.lineTo(t2.x, t2.y);
+        ctx.lineTo(b2.x, b2.y);
+        ctx.lineTo(b3.x, b3.y);
+        ctx.closePath();
+        ctx.fillStyle = leftCol;
+        ctx.fill();
+        ctx.strokeStyle = '#1f1610';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Right face
+        ctx.beginPath();
+        ctx.moveTo(t2.x, t2.y);
+        ctx.lineTo(t1.x, t1.y);
+        ctx.lineTo(b1.x, b1.y);
+        ctx.lineTo(b2.x, b2.y);
+        ctx.closePath();
+        ctx.fillStyle = rightCol;
+        ctx.fill();
+        ctx.strokeStyle = '#1f1610';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Top face
+        ctx.beginPath();
+        ctx.moveTo(t0.x, t0.y);
+        ctx.lineTo(t1.x, t1.y);
+        ctx.lineTo(t2.x, t2.y);
+        ctx.lineTo(t3.x, t3.y);
+        ctx.closePath();
+        ctx.fillStyle = topCol;
+        ctx.fill();
+        ctx.strokeStyle = '#1f1610';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      drawIsometricRoom() {
+        const ctx = this.ctx;
+        const gridSize = 10;
+
+        // Warm charcoal/midnight studio surround matching the reference room
+        this.drawRect(0, 0, this.vw, this.vh, '#191a24');
+
+        const topCorner = this.isoToScreen(0, 0);
+        const leftCorner = this.isoToScreen(0, gridSize);
+        const rightCorner = this.isoToScreen(gridSize, 0);
+        const bottomCorner = this.isoToScreen(gridSize, gridSize);
+        const wallH = 62;
+
+        // Back-left wall (sunlit windows + wooden bookshelves)
+        ctx.beginPath();
+        ctx.moveTo(topCorner.x, topCorner.y - wallH);
+        ctx.lineTo(leftCorner.x, leftCorner.y - wallH);
+        ctx.lineTo(leftCorner.x, leftCorner.y);
+        ctx.lineTo(topCorner.x, topCorner.y);
+        ctx.closePath();
+        ctx.fillStyle = '#333b5c';
+        ctx.fill();
+        ctx.strokeStyle = '#161822';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Back-right wall (Gemini Core Brain hub mounted in the whiteboard spot)
+        ctx.beginPath();
+        ctx.moveTo(topCorner.x, topCorner.y - wallH);
+        ctx.lineTo(rightCorner.x, rightCorner.y - wallH);
+        ctx.lineTo(rightCorner.x, rightCorner.y);
+        ctx.lineTo(topCorner.x, topCorner.y);
+        ctx.closePath();
+        ctx.fillStyle = '#28304c';
+        ctx.fill();
+        ctx.strokeStyle = '#161822';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Sunlit windows with blinds & warm golden sunbeams + floating dust motes
+        [1.4, 5.2].forEach((wy, idx) => {
+          const wPos = this.isoToScreen(0.05, wy);
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(wPos.x - 14, wPos.y - 48);
+          ctx.lineTo(wPos.x - 2, wPos.y - 42);
+          ctx.lineTo(wPos.x - 2, wPos.y - 16);
+          ctx.lineTo(wPos.x - 14, wPos.y - 22);
+          ctx.closePath();
+          ctx.fillStyle = '#fde68a';
+          ctx.fill();
+          ctx.strokeStyle = '#5c3a21';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          // Horizontal window slats
+          ctx.strokeStyle = '#d99b52';
+          ctx.lineWidth = 0.8;
+          for (let s = 0; s < 4; s++) {
+            const sy = wPos.y - 42 + s * 5;
+            ctx.beginPath();
+            ctx.moveTo(wPos.x - 13, sy - 4);
+            ctx.lineTo(wPos.x - 3, sy + 1);
+            ctx.stroke();
+          }
+
+          // Diagonal sunbeam across the isometric floor
+          const rayGrad = ctx.createLinearGradient(wPos.x - 6, wPos.y - 22, wPos.x + 85, wPos.y + 52);
+          rayGrad.addColorStop(0, 'rgba(254, 240, 138, 0.20)');
+          rayGrad.addColorStop(1, 'rgba(254, 240, 138, 0.0)');
+          ctx.fillStyle = rayGrad;
+          ctx.beginPath();
+          ctx.moveTo(wPos.x - 12, wPos.y - 20);
+          ctx.lineTo(wPos.x - 2, wPos.y - 16);
+          ctx.lineTo(wPos.x + 92, wPos.y + 44);
+          ctx.lineTo(wPos.x + 42, wPos.y + 72);
+          ctx.closePath();
+          ctx.fill();
+
+          // Tiny sunlit dust sparkles
+          for (let m = 0; m < 4; m++) {
+            const drift = Math.sin(this.tick * 0.04 + m + idx) * 4;
+            const mx = Math.round(wPos.x + 14 + m * 12 + drift);
+            const my = Math.round(wPos.y - 6 + m * 8 - drift * 0.5);
+            this.drawRect(mx, my, 1.5, 1.5, '#fef9c3');
+          }
+          ctx.restore();
+        });
+
+        // Warm checkered parquet isometric floor tiles
+        for (let gx = 0; gx < gridSize; gx++) {
+          for (let gy = 0; gy < gridSize; gy++) {
+            const isLight = (gx + gy) % 2 === 0;
+            this.drawIsoTile(
+              gx,
+              gy,
+              isLight ? '#eccf9f' : '#d6b27e',
+              'rgba(110, 72, 36, 0.14)'
+            );
           }
         }
 
-        // Vibrant Playful Rugs (Google-inspired Blue, Yellow, Green, Red accents)
-        this.drawRect(56, 62, 210, 144, '#dbeafe');
-        this.drawRect(56, 62, 210, 3, '#3b82f6');
-        this.drawRect(414, 62, 105, 144, '#dcfce7');
-        this.drawRect(414, 62, 105, 3, '#22c55e');
+        // Isometric floor 3D base skirt & crisp border
+        ctx.beginPath();
+        ctx.moveTo(leftCorner.x, leftCorner.y);
+        ctx.lineTo(bottomCorner.x, bottomCorner.y);
+        ctx.lineTo(bottomCorner.x, bottomCorner.y + 8);
+        ctx.lineTo(leftCorner.x, leftCorner.y + 8);
+        ctx.closePath();
+        ctx.fillStyle = '#4a2e18';
+        ctx.fill();
 
-        // Top studio wall with bright windows & vibrant Google-palette banner
-        this.drawRect(0, 0, this.vw, 42, '#fffdf7');
-        this.drawRect(0, 38, this.vw, 4, '#cbd5e1');
+        ctx.beginPath();
+        ctx.moveTo(bottomCorner.x, bottomCorner.y);
+        ctx.lineTo(rightCorner.x, rightCorner.y);
+        ctx.lineTo(rightCorner.x, rightCorner.y + 8);
+        ctx.lineTo(bottomCorner.x, bottomCorner.y + 8);
+        ctx.closePath();
+        ctx.fillStyle = '#362111';
+        ctx.fill();
 
-        [32, 148, 264, 380].forEach(wx => {
-          this.drawRect(wx, 5, 68, 28, '#e0f2fe');
-          this.drawRect(wx, 23, 68, 10, '#86efac');
-          this.drawRect(wx + 33, 5, 2, 28, '#94a3b8');
-          this.drawRect(wx, 5, 68, 2, '#4285f4');
-        });
+        ctx.strokeStyle = '#24150a';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(topCorner.x, topCorner.y);
+        ctx.lineTo(leftCorner.x, leftCorner.y);
+        ctx.lineTo(bottomCorner.x, bottomCorner.y);
+        ctx.lineTo(rightCorner.x, rightCorner.y);
+        ctx.closePath();
+        ctx.stroke();
 
-        // Vibrant Studio Sign
-        this.drawRect(466, 7, 112, 24, '#1e293b');
-        this.drawRect(468, 9, 108, 20, '#0f172a');
-        ctx.font = 'bold 7px monospace';
-        this.drawRect(472, 13, 14, 2, '#4285f4');
-        this.drawRect(488, 13, 14, 2, '#ea4335');
-        this.drawRect(504, 13, 14, 2, '#fbbc05');
-        this.drawRect(520, 13, 14, 2, '#34a853');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText('GEMINI CORE STUDIO', 472, 24);
+        // Bookshelves along back walls (matching the warm wood library aesthetic)
+        this.drawIsoBookshelf(0.15, 3.25);
+        this.drawIsoBookshelf(0.15, 7.2);
+        this.drawIsoBookshelf(8.3, 0.15);
 
-        // Fun Studio Props: Ping-pong / beanbag corner & vibrant plants
-        this.drawPlant(12, 46, '#22c55e');
-        this.drawPlant(12, 206, '#16a34a');
-        this.drawPlant(526, 46, '#10b981');
+        // Corner potted trees
+        this.drawIsoTree(leftCorner.x - 14, leftCorner.y + 2);
+        this.drawIsoTree(rightCorner.x + 14, rightCorner.y + 2);
 
-        // Playful Beanbags in Lounge Corner
-        this.drawRect(552, 64, 18, 14, '#ea4335');
-        this.drawRect(554, 62, 14, 4, '#f87171');
-        this.drawRect(598, 64, 18, 14, '#fbbc05');
-        this.drawRect(600, 62, 14, 4, '#fde047');
-
-        // Coffee & Snack Bar
-        this.drawRect(556, 116, 62, 14, '#78350f');
-        this.drawRect(554, 114, 66, 3, '#d97706');
-        this.drawRect(574, 102, 12, 12, '#1e293b');
-        this.drawRect(577, 105, 6, 5, '#fbbf24');
-
-        // Connect Gemini Core Brain to all 6 Agents with subtle neural lines
+        // Subtle neural links from Gemini Core Brain to desks & CEO corner
         ctx.save();
-        ctx.strokeStyle = this.workflowState === 'working' ? '#4285f4' : '#94a3b8';
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = this.workflowState === 'working' ? '#38bdf8' : 'rgba(99, 102, 241, 0.28)';
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([3, 3]);
         this.agents.forEach(ag => {
+          const home = this.isoToScreen(ag.homeGx + 0.5, ag.homeGy + 0.5);
           ctx.beginPath();
-          ctx.moveTo(this.coreBrain.x, this.coreBrain.y);
-          ctx.lineTo(ag.homeX, ag.homeY - 6);
+          ctx.moveTo(this.coreBrain.x, this.coreBrain.y - 12);
+          ctx.lineTo(home.x, home.y - 6);
           ctx.stroke();
         });
-        // Line to CEO Approval Desk
-        ctx.strokeStyle = '#f59e0b';
+        ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)';
         ctx.beginPath();
-        ctx.moveTo(this.coreBrain.x, this.coreBrain.y);
+        ctx.moveTo(this.coreBrain.x, this.coreBrain.y - 12);
         ctx.lineTo(this.ceoDesk.x, this.ceoDesk.y - 6);
         ctx.stroke();
         ctx.restore();
       }
 
-      drawPlant(x, y, leafColor) {
-        this.drawRect(x + 3, y + 8, 10, 8, '#ea580c');
-        this.drawRect(x + 2, y + 6, 12, 3, '#c2410c');
-        this.drawRect(x + 1, y, 6, 7, leafColor);
-        this.drawRect(x + 7, y - 2, 7, 8, '#4ade80');
-        this.drawRect(x + 4, y - 4, 6, 6, '#86efac');
+      drawIsoBookshelf(gx, gy) {
+        this.drawIsoBox(gx, gy, 0.45, 1.35, 24, '#a66838', '#7d4922', '#5b3316');
+        const p = this.isoToScreen(gx + 0.2, gy + 0.65);
+        // Colorful book spines on shelves
+        const bookCols = ['#ef4444', '#38bdf8', '#22c55e', '#facc15', '#a855f7'];
+        for (let row = 0; row < 3; row++) {
+          for (let b = 0; b < 4; b++) {
+            const col = bookCols[(row + b) % bookCols.length];
+            this.drawRect(p.x - 7 + b * 4, p.y - 20 + row * 7, 3, 4, col);
+          }
+        }
+      }
+
+      drawIsoTree(x, y) {
+        // Terracotta pot + leafy pixel crown
+        this.drawRect(x - 6, y - 5, 12, 7, '#c25934');
+        this.drawRect(x - 7, y - 6, 14, 2, '#dc6f46');
+        this.drawRect(x - 2, y - 15, 4, 10, '#6b3e26');
+        this.drawRect(x - 10, y - 25, 20, 12, '#1f7a3e');
+        this.drawRect(x - 8, y - 29, 16, 8, '#2ea854');
+        this.drawRect(x - 5, y - 31, 10, 4, '#5cd67d');
       }
 
       drawGeminiCoreBrain() {
-        const cx = this.coreBrain.x;
-        const cy = this.coreBrain.y;
-        const pulse = Math.sin(this.tick * 0.08) * 2;
+        const p = this.isoToScreen(this.coreBrain.gx, this.coreBrain.gy);
+        this.coreBrain.x = p.x;
+        this.coreBrain.y = p.y;
+
         const isHovered = this.hoveredTarget === 'gemini_core';
+        const pulse = Math.sin(this.tick * 0.08) * 1.2;
 
-        // Pedestal base
-        this.drawRect(cx - 22, cy + 16, 44, 10, '#1e293b');
-        this.drawRect(cx - 18, cy + 14, 36, 3, '#4285f4');
+        // Mounted board frame in the exact whiteboard position on the back-right wall
+        const bx = Math.round(p.x - 42);
+        const by = Math.round(p.y - 46);
+        this.drawRect(bx - 1, by - 1, 86, 38, '#1e293b');
+        this.drawRect(bx, by, 84, 36, isHovered ? '#38bdf8' : '#e2e8f0');
+        this.drawRect(bx + 2, by + 2, 80, 32, '#0f172a');
 
-        // Glowing aura ring
-        this.drawRect(cx - 24, cy - 22 + pulse * 0.5, 48, 36, isHovered ? 'rgba(66,133,244,0.25)' : 'rgba(139,92,246,0.14)');
+        // Sculpted Gemini Brain with dual lobes + glowing neural spark
+        const cx = Math.round(p.x);
+        const cy = Math.round(p.y - 31 + pulse * 0.4);
+        this.drawRect(cx - 12, cy - 6, 11, 12, '#818cf8');
+        this.drawRect(cx + 1, cy - 6, 11, 12, '#38bdf8');
+        this.drawRect(cx - 10, cy - 8, 9, 4, '#c084fc');
+        this.drawRect(cx + 1, cy - 8, 9, 4, '#22d3ee');
+        this.drawRect(cx - 10, cy + 3, 9, 3, '#6366f1');
+        this.drawRect(cx + 1, cy + 3, 9, 3, '#0284c7');
 
-        // Big Fun Brain Lobes (Left & Right hemispheres in vibrant Gemini blue/violet/teal)
-        const by = Math.round(cy - 14 + pulse * 0.5);
-        this.drawRect(cx - 18, by, 17, 22, '#6366f1');
-        this.drawRect(cx + 1, by, 17, 22, '#3b82f6');
-        this.drawRect(cx - 16, by - 3, 14, 6, '#a855f7');
-        this.drawRect(cx + 2, by - 3, 14, 6, '#06b6d4');
+        // Gemini star emblem
+        const spCol = Math.floor(this.tick / 7) % 2 === 0 ? '#fde047' : '#ffffff';
+        this.drawRect(cx - 1, cy - 4, 2, 7, spCol);
+        this.drawRect(cx - 3, cy - 1, 6, 2, spCol);
 
-        // Brain folds / wrinkles
-        this.drawRect(cx - 13, by + 5, 8, 2, '#c4b5fd');
-        this.drawRect(cx - 12, by + 11, 9, 2, '#93c5fd');
-        this.drawRect(cx + 5, by + 5, 8, 2, '#67e8f9');
-        this.drawRect(cx + 4, by + 11, 9, 2, '#fde047');
-
-        // Gemini 4-point sparkle badge in center
-        const sp = Math.floor(this.tick / 8) % 2 === 0 ? '#ffffff' : '#fde047';
-        this.drawRect(cx - 2, by + 6, 4, 8, sp);
-        this.drawRect(cx - 4, by + 8, 8, 4, sp);
-
-        // Label
-        this.ctx.fillStyle = '#0f172a';
         this.ctx.font = 'bold 6px monospace';
-        this.ctx.fillText('GEMINI CORE BRAIN', cx - 34, cy + 35);
+        this.ctx.fillStyle = '#f8fafc';
+        this.ctx.fillText('GEMINI CORE BRAIN', bx + 11, by + 31);
+      }
+
+      drawIsoDeskProp(ag) {
+        const isHighlighted = (this.activeAgent === ag.id) || (this.selectedAgent === ag.id) || (this.hoveredTarget === ag.id);
+        const topCol = isHighlighted ? '#e0a96d' : '#c68642';
+        const leftCol = '#9c622b';
+        const rightCol = '#73451c';
+
+        // Shaded 3D isometric desk cluster
+        this.drawIsoBox(ag.homeGx, ag.homeGy, 1.35, 0.85, 9, topCol, leftCol, rightCol);
+
+        const mPos = this.isoToScreen(ag.homeGx + 0.55, ag.homeGy + 0.35);
+        // Retro beige CRT monitor with glowing screen
+        this.drawRect(mPos.x - 6, mPos.y - 16, 12, 9, '#d6cbb7');
+        this.drawRect(mPos.x - 5, mPos.y - 17, 10, 2, '#e8decb');
+        const screenCol = (this.activeAgent === ag.id)
+          ? (Math.floor(this.tick / 5) % 2 === 0 ? '#38bdf8' : '#4ade80')
+          : '#93c5fd';
+        this.drawRect(mPos.x - 4, mPos.y - 14, 8, 5, screenCol);
+        this.drawRect(mPos.x - 4, mPos.y - 7, 8, 2, '#b8ab94');
+
+        // Warm cozy desk lamp with soft golden glow
+        const lPos = this.isoToScreen(ag.homeGx + 1.05, ag.homeGy + 0.3);
+        ctxGlow: {
+          this.ctx.save();
+          this.ctx.fillStyle = 'rgba(253, 224, 71, 0.14)';
+          this.ctx.beginPath();
+          this.ctx.arc(lPos.x, lPos.y - 12, 11, 0, Math.PI * 2);
+          this.ctx.fill();
+          this.ctx.restore();
+        }
+        this.drawRect(lPos.x - 1, lPos.y - 12, 2, 5, '#78350f');
+        this.drawRect(lPos.x - 3, lPos.y - 15, 6, 3, '#f59e0b');
+        this.drawRect(lPos.x - 2, lPos.y - 13, 4, 1, '#fef08a');
       }
 
       drawCeoDesk() {
-        const x = this.ceoDesk.x;
-        const y = this.ceoDesk.y;
+        const p = this.isoToScreen(this.ceoDesk.gx, this.ceoDesk.gy);
+        this.ceoDesk.x = p.x;
+        this.ceoDesk.y = p.y;
         const isHovered = this.hoveredTarget === 'ceo_desk';
 
-        // Golden CEO Executive Desk
-        this.drawRect(x - 36, y - 10, 72, 22, '#1e293b');
-        this.drawRect(x - 38, y - 12, 76, 4, isHovered ? '#fde047' : '#f59e0b');
-        this.drawRect(x - 24, y - 22, 18, 10, '#38bdf8');
-        this.drawRect(x + 8, y - 19, 14, 7, '#fef08a');
+        // Executive CEO Desk at the opposite far end (front-left)
+        this.drawIsoBox(this.ceoDesk.gx - 0.7, this.ceoDesk.gy - 0.45, 1.5, 0.95, 10, isHovered ? '#f59e0b' : '#b4692c', '#85491b', '#5e3211');
+        this.drawRect(p.x - 12, p.y - 21, 12, 9, '#1e293b');
+        this.drawRect(p.x - 10, p.y - 19, 8, 5, '#38bdf8');
 
-        // Gold Crown over CEO Desk
-        const cy = Math.round(y - 31 + Math.sin(this.tick * 0.1) * 1.5);
-        this.drawRect(x - 7, cy, 14, 6, '#facc15');
-        this.drawRect(x - 7, cy - 2, 3, 2, '#facc15');
-        this.drawRect(x - 1, cy - 3, 3, 3, '#ef4444');
-        this.drawRect(x + 4, cy - 2, 3, 2, '#facc15');
+        // Golden CEO Crown above desk
+        const cy = Math.round(p.y - 33 + Math.sin(this.tick * 0.1) * 1.4);
+        this.drawRect(p.x - 6, cy, 12, 5, '#facc15');
+        this.drawRect(p.x - 6, cy - 2, 2, 2, '#facc15');
+        this.drawRect(p.x - 1, cy - 3, 2, 3, '#ef4444');
+        this.drawRect(p.x + 4, cy - 2, 2, 2, '#facc15');
 
-        this.ctx.fillStyle = '#0f172a';
         this.ctx.font = 'bold 6px monospace';
-        this.ctx.fillText('YOU (CEO APPROVAL)', x - 36, y + 21);
-      }
-
-      drawDesk(ag) {
-        const x = ag.homeX;
-        const y = ag.homeY;
-        const isHighlighted = (this.activeAgent === ag.id) || (this.selectedAgent === ag.id) || (this.hoveredTarget === ag.id);
-
-        // Crisp modern desk
-        this.drawRect(x - 28, y - 12, 56, 16, '#b47b44');
-        this.drawRect(x - 28, y - 12, 56, 3, isHighlighted ? '#3b82f6' : '#d9a066');
-
-        // Monitor
-        const glow = (this.activeAgent === ag.id)
-          ? (Math.floor(this.tick / 5) % 2 === 0 ? '#38bdf8' : '#34d399')
-          : '#60a5fa';
-        this.drawRect(x - 10, y - 23, 20, 11, '#1e293b');
-        this.drawRect(x - 8, y - 21, 16, 7, glow);
-
-        // Name & Role tag
-        this.ctx.fillStyle = isHighlighted ? '#1d4ed8' : '#334155';
-        this.ctx.font = 'bold 6px monospace';
-        this.ctx.fillText(`${ag.name.toUpperCase()}`, x - 24, y + 13);
+        this.ctx.fillStyle = '#1e293b';
+        this.ctx.fillText('YOU (CEO DESK)', p.x - 24, p.y + 14);
       }
 
       drawAgent(ag) {
         const isTyping = ag.state === 'typing';
         const isWorking = this.activeAgent === ag.id;
         const bob = isTyping
-          ? Math.sin(this.tick * (isWorking ? 0.55 : 0.16)) * 1.3
-          : Math.sin(this.tick * 0.35) * 1.6;
+          ? Math.sin(this.tick * (isWorking ? 0.55 : 0.16)) * 1.1
+          : Math.sin(this.tick * 0.35) * 1.4;
 
         const px = Math.round(ag.x);
         const py = Math.round(ag.y + bob);
 
         if (ag.state === 'typing') {
-          this.drawRect(px - 7, py - 3, 14, 10, '#334155');
+          this.drawRect(px - 6, py - 2, 12, 7, '#27303f');
         }
 
-        // Shadow & Sharp Blazer/Shirt Torso
-        this.drawRect(px - 6, Math.round(ag.y) + 7, 12, 2, 'rgba(15,23,42,0.25)');
-        this.drawRect(px - 5, py - 6, 10, 10, ag.shirtColor);
-
+        // Crisp dark outline + shaded shirt + tie/collar
+        this.drawRect(px - 6, py - 7, 12, 10, '#1e1b18');
+        this.drawRect(px - 5, py - 6, 10, 8, ag.shirtColor);
         if (ag.tieColor) {
-          this.drawRect(px - 1, py - 5, 2, 7, ag.tieColor);
+          this.drawRect(px - 1, py - 5, 2, 6, ag.tieColor);
         }
 
         const armOffset = isTyping ? (Math.floor(this.tick / (isWorking ? 3 : 9)) % 2) : 0;
-        this.drawRect(px - 7, py - 5 - armOffset, 2, 6, ag.shirtColor);
-        this.drawRect(px + 5, py - 5 + armOffset, 2, 6, ag.shirtColor);
+        this.drawRect(px - 7, py - 5 - armOffset, 2, 5, ag.shirtColor);
+        this.drawRect(px + 5, py - 5 + armOffset, 2, 5, ag.shirtColor);
 
         if (ag.state === 'sipping') {
           this.drawRect(px + 6, py - 9, 4, 4, '#ffffff');
         }
 
-        // Refined Head & Hair
-        this.drawRect(px - 4, py - 15, 8, 9, '#fcd5b5');
+        // Head with dark outline & distinct hair styles
+        this.drawRect(px - 5, py - 16, 10, 10, '#1e1b18');
+        this.drawRect(px - 4, py - 15, 8, 8, '#f5c7a3');
 
         if (ag.hairStyle === 'parted') {
           this.drawRect(px - 5, py - 17, 10, 3, ag.hairColor);
@@ -1680,6 +1889,10 @@
           this.drawRect(px + 1, py - 12, 2, 2, '#0f172a');
         }
 
+        this.ctx.font = 'bold 6px monospace';
+        this.ctx.fillStyle = isWorking ? '#1d4ed8' : '#1e293b';
+        this.ctx.fillText(ag.name, px - 10, Math.round(ag.y) + 12);
+
         const showBubble = isWorking || (this.hoveredTarget === ag.id) || (ag.state === 'sipping');
         if (showBubble) {
           const text = isWorking
@@ -1693,7 +1906,7 @@
         const ctx = this.ctx;
         ctx.font = 'bold 6px monospace';
         const textWidth = ctx.measureText(text).width;
-        const bw = Math.max(44, textWidth + 10);
+        const bw = Math.max(46, textWidth + 10);
         const bh = 13;
         const bx = Math.max(4, Math.min(this.vw - bw - 4, Math.round(cx - bw / 2)));
         const by = Math.max(3, Math.round(bottomY - bh));
@@ -1702,6 +1915,18 @@
         ctx.strokeStyle = isUrgent ? '#b45309' : '#1e293b';
         ctx.lineWidth = 1;
         ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+
+        // Little pointer tail under speech callout
+        const tailX = Math.max(bx + 6, Math.min(bx + bw - 6, Math.round(cx)));
+        ctx.beginPath();
+        ctx.moveTo(tailX - 2, by + bh);
+        ctx.lineTo(tailX + 2, by + bh);
+        ctx.lineTo(tailX, by + bh + 3);
+        ctx.closePath();
+        ctx.fillStyle = isUrgent ? '#fef08a' : '#ffffff';
+        ctx.fill();
+        ctx.strokeStyle = isUrgent ? '#b45309' : '#1e293b';
+        ctx.stroke();
 
         ctx.fillStyle = '#0f172a';
         ctx.fillText(text, bx + 5, by + 8);
@@ -1728,7 +1953,7 @@
           } else if (p.type === 'crown') {
             this.drawRect(px - 4, py - 2, 8, 5, '#facc15');
           } else {
-            this.drawRect(px, py, 3, 3, '#4285f4');
+            this.drawRect(px, py, 3, 3, '#60a5fa');
           }
         });
       }
@@ -1739,13 +1964,17 @@
         ctx.scale(this.canvas.width / this.vw, this.canvas.height / this.vh);
         ctx.imageSmoothingEnabled = false;
 
-        this.drawBackground();
-        this.agents.forEach(ag => this.drawDesk(ag));
+        this.drawIsometricRoom();
         this.drawGeminiCoreBrain();
-        this.drawCeoDesk();
 
-        const sortedAgents = [...this.agents].sort((a, b) => a.y - b.y);
-        sortedAgents.forEach(ag => this.drawAgent(ag));
+        // Depth-sort isometric props, CEO desk, and agents from back to front
+        const renderables = [
+          ...this.agents.map(ag => ({ sortY: ag.y - 2, draw: () => this.drawIsoDeskProp(ag) })),
+          ...this.agents.map(ag => ({ sortY: ag.y, draw: () => this.drawAgent(ag) })),
+          { sortY: this.ceoDesk.y, draw: () => this.drawCeoDesk() }
+        ].sort((a, b) => a.sortY - b.sortY);
+
+        renderables.forEach(item => item.draw());
 
         this.drawPacketAndParticles();
         ctx.restore();
