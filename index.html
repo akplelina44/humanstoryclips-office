@@ -1103,9 +1103,1079 @@
     }
 
     // =========================================================================
-    // ISOMETRIC PIXEL STUDIO WITH GEMINI CORE BRAIN & OPPOSITE CEO DESK
+    // HABBO-STYLE ISOMETRIC PIXEL OFFICE  (visual + behaviour upgrade)
+    // - warm checkered floor, sunlit blind windows, bookshelves, plants
+    // - whiteboard "Gemini Core" screen, retro CRT desks, lamps, chairs
+    // - agents walk with BFS pathfinding, coffee breaks, matrix-rain spawn,
+    //   typing / reading animations, status speech bubbles, CEO "..." bubble
+    // Same public API as before: startWorkflow, setActiveAgent, finishWorkflow,
+    // ceoStampApproval, selectedAgent, hoveredTarget, loop()
     // =========================================================================
     class PixelOfficeSimulation {
+      constructor(canvasId) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.vw = 730;
+        this.vh = 404;
+        this.tick = 0;
+        this.workflowState = 'idle';
+        this.activeAgent = null;
+        this.selectedAgent = 'dwight';
+        this.hoveredTarget = null;
+        this.celebrateTimer = 0;
+        this.ceoPending = false;
+        this.stampTimer = 0;
+
+        // Isometric geometry
+        this.grid = 10;
+        this.tileW = 34;
+        this.tileH = 16.5;
+        this.k = this.tileH / this.tileW;
+        this.originX = 365;
+        this.originY = 58;
+        this.wallH = 54;
+        this.deskW = 1.5;
+        this.deskD = 0.9;
+        this.deskH = 11;
+        this.view = { s: 1, ox: 0, oy: 0 };
+
+        // Whiteboard (Gemini Core Brain) on the back-right wall
+        this.coreBrain = { id: 'gemini_core', x: 0, y: 0 };
+        this.coreBrain.x = this.originX + 4.3 * this.tileW;
+        this.coreBrain.y = this.originY + 4.3 * this.tileH - this.wallH + 26;
+
+        // CEO desk (front-left)
+        this.ceoDesk = { id: 'ceo_desk', gx: 1.0, gy: 7.8, w: 1.7, d: 0.9, x: 0, y: 0 };
+        const cp = this.isoToScreen(this.ceoDesk.gx + 0.85, this.ceoDesk.gy + 0.45, 8);
+        this.ceoDesk.x = cp.x;
+        this.ceoDesk.y = cp.y;
+
+        this.deskDefs = {
+          dwight: { x: 2.0, y: 3.0 },
+          jim:    { x: 3.7, y: 3.0 },
+          pam:    { x: 2.0, y: 6.0 },
+          kelly:  { x: 3.7, y: 6.0 },
+          oscar:  { x: 6.4, y: 4.0 },
+          angela: { x: 6.4, y: 7.0 }
+        };
+
+        // Static furniture (also used to block walking tiles)
+        this.shelves = [
+          { x: 0, y: 2.2, w: 0.5, d: 1.6, face: 'x' },
+          { x: 0, y: 6.2, w: 0.5, d: 1.6, face: 'x' },
+          { x: 1.2, y: 0, w: 1.2, d: 0.5, face: 'y' },
+          { x: 6.0, y: 0, w: 0.95, d: 0.5, face: 'y' },
+          { x: 6.95, y: 0, w: 0.95, d: 0.5, face: 'y' }
+        ];
+        this.trees = [{ gx: 0.6, gy: 0.6 }, { gx: 0.5, gy: 9.4 }, { gx: 9.4, gy: 0.5 }];
+        this.coffee = { x: 8.0, y: 0.15, w: 0.9, d: 0.65 };
+        this.windowsLeft = [[0.4, 1.7], [4.3, 5.7], [8.2, 9.5]];
+        this.loungeTile = { gx: 8, gy: 1 };
+
+        this.blocked = new Array(this.grid * this.grid).fill(false);
+        const block = (x, y, w, d) => {
+          for (let tx = Math.floor(x + 0.001); tx <= Math.floor(x + w - 0.001); tx++) {
+            for (let ty = Math.floor(y + 0.001); ty <= Math.floor(y + d - 0.001); ty++) {
+              if (tx >= 0 && ty >= 0 && tx < this.grid && ty < this.grid) this.blocked[ty * this.grid + tx] = true;
+            }
+          }
+        };
+        this.shelves.forEach(s => block(s.x, s.y, s.w, s.d));
+        Object.values(this.deskDefs).forEach(d => block(d.x, d.y, this.deskW, this.deskD));
+        block(this.ceoDesk.gx, this.ceoDesk.gy, this.ceoDesk.w, this.ceoDesk.d);
+        block(this.coffee.x, this.coffee.y, this.coffee.w, this.coffee.d);
+        this.trees.forEach(t => block(t.gx - 0.4, t.gy - 0.4, 0.8, 0.8));
+
+        this.packet = { active: false, x: 0, y: 0, targetX: 0, targetY: 0 };
+        this.particles = [];
+        this.bubbleQueue = [];
+
+        const agentDefs = [
+          { id: 'dwight', name: 'Dwight', role: 'Clips & B-Roll', tab: 'research',
+            skin: '#f1c9a5', hairColor: '#4a2c18', hairStyle: 'parted', shirtColor: '#facc15', tieColor: '#854d0e', glasses: true,
+            idleSpeech: 'Fetching web content', workSpeech: 'Hunting clips & B-roll...', breakTimer: 210 },
+          { id: 'jim', name: 'Jim', role: '3s Hook & Cover', tab: 'script',
+            skin: '#e8b890', hairColor: '#3b2314', hairStyle: 'messy', shirtColor: '#60a5fa', tieColor: '#1e3a8a', glasses: false,
+            idleSpeech: 'Drafting 3s hooks', workSpeech: 'Writing hook & cover...', breakTimer: 430 },
+          { id: 'pam', name: 'Pam', role: '$0 CapCut', tab: 'capcut',
+            skin: '#d9a066', hairColor: '#6b3e26', hairStyle: 'ponytail', shirtColor: '#f472b6', tieColor: null, glasses: false,
+            idleSpeech: 'Trimming dead air', workSpeech: 'Prepping CapCut free...', breakTimer: 620 },
+          { id: 'kelly', name: 'Kelly', role: 'SEO & Growth', tab: 'seo',
+            skin: '#8d5a3a', hairColor: '#18181b', hairStyle: 'long', shirtColor: '#c084fc', tieColor: null, glasses: false,
+            idleSpeech: 'Analyzing Results', workSpeech: 'Boosting SEO & growth!', breakTimer: 340 },
+          { id: 'oscar', name: 'Oscar', role: 'Planner', tab: 'planner',
+            skin: '#f5d0b0', hairColor: '#27272a', hairStyle: 'parted', shirtColor: '#34d399', tieColor: '#065f46', glasses: true,
+            idleSpeech: 'Processing Data', workSpeech: 'Scheduling upload...', breakTimer: 510 },
+          { id: 'angela', name: 'Angela', role: 'Quality QC', tab: 'qc',
+            skin: '#b57a52', hairColor: '#eab308', hairStyle: 'ponytail', shirtColor: '#cbd5e1', tieColor: '#334155', glasses: false,
+            idleSpeech: 'QC clean for CEO!', workSpeech: 'Auditing QC & rights...', breakTimer: 290 }
+        ];
+
+        this.agents = agentDefs.map(def => {
+          const d = this.deskDefs[def.id];
+          const seatGx = d.x + this.deskW / 2;
+          const seatGy = d.y - 0.55;
+          return {
+            ...def,
+            seatGx, seatGy,
+            gx: seatGx, gy: seatGy,
+            mode: 'seated',      // seated | walking | sipping | returning
+            dest: null,
+            path: [],
+            fx: 0, fy: 1,
+            sipTimer: 0,
+            activity: 'typing',  // typing | reading
+            actTimer: 80,
+            spawnT: 0
+          };
+        });
+
+        this.setupCanvasSize();
+        window.addEventListener('resize', () => this.setupCanvasSize());
+        this.bindPointerEvents();
+      }
+
+      // ---------- geometry helpers ----------
+      isoToScreen(gx, gy, gz = 0) {
+        return {
+          x: this.originX + (gx - gy) * this.tileW,
+          y: this.originY + (gx + gy) * this.tileH - gz
+        };
+      }
+
+      rnd(seed) {
+        const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+        return x - Math.floor(x);
+      }
+
+      setupCanvasSize() {
+        const rect = this.canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = Math.max(320, Math.floor(rect.width * dpr));
+        this.canvas.height = Math.max(240, Math.floor(rect.height * dpr));
+        const s = Math.min(this.canvas.width / this.vw, this.canvas.height / this.vh);
+        this.view = {
+          s,
+          ox: (this.canvas.width - this.vw * s) / 2,
+          oy: (this.canvas.height - this.vh * s) / 2
+        };
+        this.ctx.imageSmoothingEnabled = false;
+      }
+
+      getVirtualCoords(clientX, clientY) {
+        const rect = this.canvas.getBoundingClientRect();
+        const cx = (clientX - rect.left) * (this.canvas.width / rect.width);
+        const cy = (clientY - rect.top) * (this.canvas.height / rect.height);
+        return { vx: (cx - this.view.ox) / this.view.s, vy: (cy - this.view.oy) / this.view.s };
+      }
+
+      agentScreen(ag) {
+        const p = this.isoToScreen(ag.gx, ag.gy);
+        return p;
+      }
+
+      hitTest(vx, vy) {
+        if (Math.abs(vx - this.coreBrain.x) < 54 && Math.abs(vy - this.coreBrain.y) < 26) return 'gemini_core';
+        if (Math.hypot(vx - this.ceoDesk.x, vy - this.ceoDesk.y) < 40) return 'ceo_desk';
+        for (const ag of this.agents) {
+          const p = this.agentScreen(ag);
+          const d = this.deskDefs[ag.id];
+          const dc = this.isoToScreen(d.x + this.deskW / 2, d.y + this.deskD / 2, 8);
+          if (Math.hypot(vx - p.x, vy - (p.y - 18)) < 22 || Math.hypot(vx - dc.x, vy - dc.y) < 30) return ag.id;
+        }
+        return null;
+      }
+
+      bindPointerEvents() {
+        this.canvas.addEventListener('mousemove', (e) => {
+          const { vx, vy } = this.getVirtualCoords(e.clientX, e.clientY);
+          this.hoveredTarget = this.hitTest(vx, vy);
+          this.canvas.style.cursor = this.hoveredTarget ? 'pointer' : 'default';
+        });
+        this.canvas.addEventListener('mouseleave', () => { this.hoveredTarget = null; });
+        this.canvas.addEventListener('click', (e) => {
+          const { vx, vy } = this.getVirtualCoords(e.clientX, e.clientY);
+          const hit = this.hitTest(vx, vy);
+          if (hit === 'gemini_core') { runAllAgents(); return; }
+          if (hit === 'ceo_desk') {
+            selectTab('qc', true);
+            showToast('Opened CEO Approval Desk — final sign-off is yours!');
+            return;
+          }
+          const ag = this.agents.find(a => a.id === hit);
+          if (ag) {
+            selectTab(ag.tab, true);
+            showToast(`Opened ${ag.name}'s desk (${ag.role})`);
+          }
+        });
+      }
+
+      // ---------- pathfinding (BFS on the tile grid) ----------
+      findPath(sx, sy, tx, ty) {
+        const n = this.grid;
+        const key = (x, y) => y * n + x;
+        const prev = new Map();
+        const q = [[sx, sy]];
+        prev.set(key(sx, sy), -1);
+        const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+        while (q.length) {
+          const [x, y] = q.shift();
+          if (x === tx && y === ty) break;
+          for (const [dx, dy] of dirs) {
+            const nx = x + dx, ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= n || ny >= n) continue;
+            if (prev.has(key(nx, ny))) continue;
+            if (this.blocked[key(nx, ny)] && !(nx === tx && ny === ty)) continue;
+            prev.set(key(nx, ny), key(x, y));
+            q.push([nx, ny]);
+          }
+        }
+        if (!prev.has(key(tx, ty))) return null;
+        const path = [];
+        let cur = key(tx, ty);
+        while (cur !== -1) {
+          path.push({ gx: (cur % n) + 0.5, gy: Math.floor(cur / n) + 0.5 });
+          cur = prev.get(cur);
+        }
+        return path.reverse().slice(1);
+      }
+
+      sendToCoffee(ag) {
+        const path = this.findPath(Math.floor(ag.gx), Math.floor(ag.gy), this.loungeTile.gx, this.loungeTile.gy);
+        if (!path) { ag.breakTimer = 400; return; }
+        ag.path = path;
+        ag.mode = 'walking';
+        ag.dest = 'coffee';
+      }
+
+      sendHome(ag) {
+        const path = this.findPath(Math.floor(ag.gx), Math.floor(ag.gy), Math.floor(ag.seatGx), Math.floor(ag.seatGy));
+        ag.path = path || [];
+        ag.mode = 'returning';
+        ag.dest = 'seat';
+      }
+
+      stepWalker(ag, idx) {
+        if (ag.mode === 'sipping') {
+          ag.sipTimer--;
+          if (ag.sipTimer <= 0) this.sendHome(ag);
+          return;
+        }
+        const target = ag.path[0];
+        if (!target) {
+          if (ag.dest === 'coffee') {
+            ag.mode = 'sipping';
+            ag.sipTimer = 140;
+          } else {
+            ag.gx = ag.seatGx; ag.gy = ag.seatGy;
+            ag.mode = 'seated';
+            ag.fx = 0; ag.fy = 1;
+            ag.breakTimer = 600 + idx * 170;
+          }
+          return;
+        }
+        const dx = target.gx - ag.gx;
+        const dy = target.gy - ag.gy;
+        const dist = Math.hypot(dx, dy);
+        const step = 0.034;
+        if (dist <= step) {
+          ag.gx = target.gx; ag.gy = target.gy;
+          ag.path.shift();
+        } else {
+          ag.gx += (dx / dist) * step;
+          ag.gy += (dy / dist) * step;
+          ag.fx = dx; ag.fy = dy;
+        }
+        if (ag.mode === 'returning' && ag.path.length === 0 && Math.hypot(ag.seatGx - ag.gx, ag.seatGy - ag.gy) > 0.01) {
+          ag.path = [{ gx: ag.seatGx, gy: ag.seatGy }];
+        }
+      }
+
+      // ---------- workflow API ----------
+      startWorkflow() {
+        this.workflowState = 'working';
+        this.celebrateTimer = 0;
+        this.ceoPending = false;
+        this.agents.forEach(ag => {
+          ag.gx = ag.seatGx; ag.gy = ag.seatGy;
+          ag.mode = 'seated'; ag.path = []; ag.fx = 0; ag.fy = 1;
+          ag.activity = 'typing';
+        });
+      }
+
+      setActiveAgent(agentId) {
+        const target = this.agents.find(a => a.id === agentId);
+        if (!target) return;
+        this.activeAgent = agentId;
+        target.spawnT = 42;
+        target.activity = 'typing';
+        target.actTimer = 70;
+
+        const d = this.deskDefs[agentId];
+        const dest = this.isoToScreen(d.x + this.deskW / 2, d.y + this.deskD / 2, 14);
+        this.packet.active = true;
+        this.packet.x = this.coreBrain.x;
+        this.packet.y = this.coreBrain.y;
+        this.packet.targetX = dest.x;
+        this.packet.targetY = dest.y;
+      }
+
+      finishWorkflow() {
+        this.workflowState = 'celebrating';
+        this.activeAgent = null;
+        this.celebrateTimer = 170;
+        this.ceoPending = true;
+
+        this.packet.active = true;
+        this.packet.x = this.coreBrain.x;
+        this.packet.y = this.coreBrain.y;
+        this.packet.targetX = this.ceoDesk.x;
+        this.packet.targetY = this.ceoDesk.y - 10;
+
+        this.agents.forEach(ag => {
+          const p = this.agentScreen(ag);
+          for (let i = 0; i < 3; i++) {
+            this.particles.push({
+              x: p.x + (Math.random() * 18 - 9),
+              y: p.y - 30,
+              vy: -0.35 - Math.random() * 0.3,
+              life: 80 + Math.random() * 30,
+              type: i === 0 ? 'check' : 'sparkle'
+            });
+          }
+        });
+      }
+
+      ceoStampApproval() {
+        this.ceoPending = false;
+        this.stampTimer = 110;
+        for (let i = 0; i < 14; i++) {
+          this.particles.push({
+            x: this.ceoDesk.x + (Math.random() * 32 - 16),
+            y: this.ceoDesk.y - 22,
+            vy: -0.45 - Math.random() * 0.4,
+            life: 95 + Math.random() * 30,
+            type: i % 2 === 0 ? 'crown' : 'sparkle'
+          });
+        }
+      }
+
+      // ---------- simulation ----------
+      update() {
+        this.tick++;
+        if (this.stampTimer > 0) this.stampTimer--;
+
+        if (this.packet.active) {
+          this.packet.x += (this.packet.targetX - this.packet.x) * 0.16;
+          this.packet.y += (this.packet.targetY - this.packet.y) * 0.16;
+          if (Math.hypot(this.packet.targetX - this.packet.x, this.packet.targetY - this.packet.y) < 2) {
+            this.packet.active = false;
+          }
+        }
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.y += p.vy;
+          p.life--;
+          if (p.life <= 0) this.particles.splice(i, 1);
+        }
+
+        if (this.workflowState === 'celebrating') {
+          this.celebrateTimer--;
+          if (this.celebrateTimer <= 0) this.workflowState = 'idle';
+        }
+
+        const someoneAway = this.agents.some(a => a.mode !== 'seated');
+        this.agents.forEach((ag, idx) => {
+          if (ag.spawnT > 0) ag.spawnT--;
+
+          if (ag.mode === 'seated') {
+            if (this.activeAgent === ag.id) {
+              ag.actTimer--;
+              if (ag.actTimer <= 0) {
+                ag.activity = ag.activity === 'typing' ? 'reading' : 'typing';
+                ag.actTimer = 55 + Math.floor(Math.random() * 50);
+              }
+            } else {
+              ag.activity = 'typing';
+            }
+            if (this.workflowState === 'idle') {
+              ag.breakTimer--;
+              if (ag.breakTimer <= 0 && !someoneAway) this.sendToCoffee(ag);
+            }
+          } else {
+            this.stepWalker(ag, idx);
+          }
+        });
+      }
+
+      // ---------- primitive drawing ----------
+      drawRect(x, y, w, h, color) {
+        this.ctx.fillStyle = color;
+        this.ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+      }
+
+      poly(points, fill, stroke, lw = 1) {
+        const ctx = this.ctx;
+        ctx.beginPath();
+        points.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.stroke(); }
+      }
+
+      drawIsoTile(gx, gy, fill, stroke) {
+        this.poly([
+          this.isoToScreen(gx, gy), this.isoToScreen(gx + 1, gy),
+          this.isoToScreen(gx + 1, gy + 1), this.isoToScreen(gx, gy + 1)
+        ], fill, stroke, 0.8);
+      }
+
+      // Box standing on the floor (base at floor, top raised by h)
+      drawBox(gx, gy, w, d, h, topCol, leftCol, rightCol, gz = 0) {
+        const I = (x, y, z) => this.isoToScreen(x, y, z);
+        const ink = '#24150a';
+        // +y face (lower-left)
+        this.poly([I(gx, gy + d, gz), I(gx + w, gy + d, gz), I(gx + w, gy + d, gz + h), I(gx, gy + d, gz + h)], leftCol, ink);
+        // +x face (lower-right)
+        this.poly([I(gx + w, gy, gz), I(gx + w, gy + d, gz), I(gx + w, gy + d, gz + h), I(gx + w, gy, gz + h)], rightCol, ink);
+        // top
+        this.poly([I(gx, gy, gz + h), I(gx + w, gy, gz + h), I(gx + w, gy + d, gz + h), I(gx, gy + d, gz + h)], topCol, ink);
+      }
+
+      // Draw on the +x face of a box (u in pixels along +gy, v in pixels downward from top)
+      withFaceX(planeGx, gy0, zTop, fn) {
+        const ctx = this.ctx;
+        const p = this.isoToScreen(planeGx, gy0, zTop);
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.transform(-1, this.k, 0, 1, 0, 0);
+        fn();
+        ctx.restore();
+      }
+
+      // Draw on the +y face of a box (u in pixels along +gx)
+      withFaceY(planeGy, gx0, zTop, fn) {
+        const ctx = this.ctx;
+        const p = this.isoToScreen(gx0, planeGy, zTop);
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.transform(1, this.k, 0, 1, 0, 0);
+        fn();
+        ctx.restore();
+      }
+
+      // Draw on a wall. side: 'L' (back-left wall) or 'R' (back-right wall); u in px along the wall
+      withWall(side, fn) {
+        const ctx = this.ctx;
+        ctx.save();
+        ctx.translate(this.originX, this.originY - this.wallH);
+        ctx.transform(side === 'L' ? -1 : 1, this.k, 0, 1, 0, 0);
+        fn();
+        ctx.restore();
+      }
+
+      fr(x, y, w, h, color) {
+        this.ctx.fillStyle = color;
+        this.ctx.fillRect(x, y, w, h);
+      }
+
+      // ---------- room ----------
+      drawRoom() {
+        const ctx = this.ctx;
+        const N = this.grid;
+        const L = N * this.tileW;
+        const wh = this.wallH;
+
+        // Left wall (blue-violet, sunlit windows)
+        this.withWall('L', () => {
+          this.fr(0, 0, L, wh, '#3b4478');
+          for (let u = 0; u < L; u += 17) this.fr(u, 0, 1, wh - 5, 'rgba(255,255,255,0.035)');
+          this.fr(0, wh - 12, L, 7, 'rgba(0,0,0,0.12)');
+          this.fr(0, 0, L, 3, '#1b1e3a');
+          this.fr(0, wh - 5, L, 5, '#6b4423');
+          this.fr(0, wh - 5, L, 1, '#8a5a30');
+          ctx.strokeStyle = '#161822'; ctx.lineWidth = 1.5; ctx.strokeRect(0, 0, L, wh);
+
+          this.windowsLeft.forEach(([a, b]) => {
+            const u0 = a * this.tileW, w = (b - a) * this.tileW;
+            this.fr(u0 - 2, 8, w + 4, 34, '#4a2f18');
+            const g = ctx.createLinearGradient(0, 10, 0, 40);
+            g.addColorStop(0, '#fff6bf'); g.addColorStop(1, '#f6c261');
+            this.fr(u0, 10, w, 30, g);
+            for (let i = 0; i < 6; i++) this.fr(u0, 12 + i * 5, w, 1.3, 'rgba(150,92,36,0.6)');
+            this.fr(u0 + w / 2 - 0.8, 10, 1.6, 30, '#4a2f18');
+            this.fr(u0 - 4, 42, w + 8, 3, '#7a4a22');
+          });
+        });
+
+        // Right wall (darker navy) + whiteboard
+        this.withWall('R', () => {
+          this.fr(0, 0, L, wh, '#2b3262');
+          for (let u = 0; u < L; u += 17) this.fr(u, 0, 1, wh - 5, 'rgba(255,255,255,0.03)');
+          this.fr(0, wh - 12, L, 7, 'rgba(0,0,0,0.14)');
+          this.fr(0, 0, L, 3, '#1b1e3a');
+          this.fr(0, wh - 5, L, 5, '#5a381c');
+          this.fr(0, wh - 5, L, 1, '#7a4a28');
+          ctx.strokeStyle = '#161822'; ctx.lineWidth = 1.5; ctx.strokeRect(0, 0, L, wh);
+
+          this.drawWhiteboard();
+        });
+
+        // Floor tiles
+        for (let gx = 0; gx < N; gx++) {
+          for (let gy = 0; gy < N; gy++) {
+            const light = (gx + gy) % 2 === 0;
+            const jitter = this.rnd(gx * 13 + gy * 7) * 10 - 5;
+            const base = light ? [236, 200, 146] : [212, 164, 104];
+            const col = `rgb(${Math.round(base[0] + jitter)},${Math.round(base[1] + jitter)},${Math.round(base[2] + jitter)})`;
+            this.drawIsoTile(gx, gy, col, 'rgba(110,66,28,0.22)');
+          }
+        }
+
+        // Floor skirt
+        const lc = this.isoToScreen(0, N), bc = this.isoToScreen(N, N), rc = this.isoToScreen(N, 0), tc = this.isoToScreen(0, 0);
+        this.poly([lc, bc, { x: bc.x, y: bc.y + 8 }, { x: lc.x, y: lc.y + 8 }], '#4a2e18', '#24150a', 1.4);
+        this.poly([bc, rc, { x: rc.x, y: rc.y + 8 }, { x: bc.x, y: bc.y + 8 }], '#35200f', '#24150a', 1.4);
+        this.poly([tc, lc, bc, rc], null, '#24150a', 1.6);
+
+        // Sun beams from the windows
+        this.windowsLeft.forEach(([a, b], idx) => {
+          const mid = (a + b) / 2;
+          const s0 = this.isoToScreen(0, mid), s1 = this.isoToScreen(3.6, mid + 1.7);
+          const g = ctx.createLinearGradient(s0.x, s0.y, s1.x, s1.y);
+          g.addColorStop(0, 'rgba(255,236,150,0.38)');
+          g.addColorStop(1, 'rgba(255,236,150,0)');
+          this.poly([
+            this.isoToScreen(0, a), this.isoToScreen(0, b),
+            this.isoToScreen(3.6, b + 1.7), this.isoToScreen(3.6, a + 1.7)
+          ], g, null);
+          for (let m = 0; m < 5; m++) {
+            const t = (m + 1) / 6;
+            const drift = Math.sin(this.tick * 0.04 + m * 1.7 + idx) * 3;
+            const px = s0.x + (s1.x - s0.x) * t + drift;
+            const py = s0.y + (s1.y - s0.y) * t - 14 - Math.abs(drift) * 0.6;
+            this.drawRect(px, py, 1.5, 1.5, 'rgba(255,250,200,0.8)');
+          }
+        });
+
+        // Warm lamp pools on the floor
+        Object.values(this.deskDefs).forEach(d => {
+          const c = this.isoToScreen(d.x + 0.75, d.y + 0.5);
+          ctx.save();
+          ctx.translate(c.x, c.y + 4);
+          ctx.scale(1, 0.55);
+          const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 62);
+          g.addColorStop(0, 'rgba(255,208,110,0.34)');
+          g.addColorStop(1, 'rgba(255,208,110,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(0, 0, 62, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      drawWhiteboard() {
+        const ctx = this.ctx;
+        const u0 = 2.8 * this.tileW, w = 3.0 * this.tileW, top = 8, h = 37;
+        const hover = this.hoveredTarget === 'gemini_core';
+        const working = this.workflowState === 'working';
+
+        this.fr(u0 - 2, top - 2, w + 4, h + 4, hover ? '#38bdf8' : '#c5ccd8');
+        ctx.strokeStyle = '#1e2638'; ctx.lineWidth = 1; ctx.strokeRect(u0 - 2, top - 2, w + 4, h + 4);
+        this.fr(u0, top, w, h, '#f6f7fb');
+
+        // Header strip + brain emblem
+        this.fr(u0 + 2, top + 2, w - 4, 8, '#1e3a8a');
+        this.fr(u0 + 4, top + 3.5, 4, 5, '#818cf8');
+        this.fr(u0 + 8, top + 3.5, 4, 5, '#38bdf8');
+        const spark = Math.floor(this.tick / 7) % 2 === 0 ? '#fde047' : '#ffffff';
+        this.fr(u0 + 7.4, top + 4, 1.2, 4, spark);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 5.5px monospace';
+        ctx.fillText('GEMINI CORE', u0 + 15, top + 8.2);
+        this.fr(u0 + w - 9, top + 4.4, 3, 3, working ? (Math.floor(this.tick / 5) % 2 ? '#4ade80' : '#166534') : '#4ade80');
+
+        // Bars
+        const bars = ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6', '#a855f7'];
+        const base = top + h - 5;
+        bars.forEach((c, i) => {
+          const hh = working
+            ? 5 + (Math.sin(this.tick * 0.12 + i * 1.3) * 0.5 + 0.5) * 14
+            : [9, 15, 11, 18, 13][i];
+          this.fr(u0 + 6 + i * 8, base - hh, 5, hh, c);
+        });
+        this.fr(u0 + 4, base, 46, 1, '#64748b');
+
+        // Pie
+        const cx = u0 + w - 25, cy = top + 26, r = 9;
+        const slices = [['#ef4444', 0.32], ['#22c55e', 0.26], ['#3b82f6', 0.24], ['#f59e0b', 0.18]];
+        let a0 = -Math.PI / 2 + (working ? this.tick * 0.02 : 0);
+        slices.forEach(([c, f]) => {
+          ctx.beginPath(); ctx.moveTo(cx, cy);
+          ctx.arc(cx, cy, r, a0, a0 + f * Math.PI * 2); ctx.closePath();
+          ctx.fillStyle = c; ctx.fill();
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.6; ctx.stroke();
+          a0 += f * Math.PI * 2;
+        });
+        this.fr(u0 + 58, top + h - 9, 14, 1.2, '#94a3b8');
+        this.fr(u0 + 58, top + h - 6, 10, 1.2, '#94a3b8');
+        this.fr(u0 + 8, top + h + 2, w - 16, 2, '#8a94a6');
+      }
+
+      // ---------- furniture ----------
+      drawShelf(s) {
+        const h = 48;
+        this.drawBox(s.x, s.y, s.w, s.d, h, '#c98a4e', '#8f5428', '#6d3d1b');
+        const drawBooks = (Lpx, seedBase) => {
+          this.fr(0, 0, Lpx, h, '#7a4521');
+          const rows = 4, rowH = h / rows;
+          const cols = ['#ef4444', '#38bdf8', '#22c55e', '#facc15', '#a855f7', '#f97316', '#e5e7eb'];
+          for (let r = 0; r < rows; r++) {
+            this.fr(2, r * rowH + 1.5, Lpx - 4, rowH - 2.5, '#3a2010');
+            let x = 3, i = 0;
+            while (x < Lpx - 5) {
+              const bw = 2 + this.rnd(seedBase + r * 31 + i) * 2.2;
+              const bh = rowH - 5 - this.rnd(seedBase + r * 17 + i * 3) * 3.5;
+              if (this.rnd(seedBase + r * 7 + i * 11) > 0.12) {
+                this.fr(x, (r + 1) * rowH - 2 - bh, bw, bh, cols[Math.floor(this.rnd(seedBase + r * 5 + i * 13) * cols.length)]);
+              }
+              x += bw + 0.4; i++;
+            }
+            this.fr(1, (r + 1) * rowH - 1.6, Lpx - 2, 1.6, '#a8672f');
+          }
+        };
+        const seed = Math.round(s.x * 10 + s.y * 7);
+        if (s.face === 'x') this.withFaceX(s.x + s.w, s.y, h, () => drawBooks(s.d * this.tileW, seed));
+        else this.withFaceY(s.y + s.d, s.x, h, () => drawBooks(s.w * this.tileW, seed));
+      }
+
+      drawTree(t) {
+        const ctx = this.ctx;
+        const p = this.isoToScreen(t.gx, t.gy);
+        const x = Math.round(p.x), y = Math.round(p.y);
+        ctx.fillStyle = 'rgba(0,0,0,0.22)';
+        ctx.beginPath(); ctx.ellipse(x, y + 1, 12, 5, 0, 0, Math.PI * 2); ctx.fill();
+        this.drawRect(x - 9, y - 14, 18, 14, '#1f1610');
+        this.drawRect(x - 8, y - 13, 16, 12, '#c25934');
+        this.drawRect(x - 9, y - 16, 18, 4, '#e07a4a');
+        this.drawRect(x - 2, y - 26, 4, 11, '#5a3419');
+        const blobs = [[0, -34, 14, '#14502a'], [-7, -31, 10, '#1f7a3e'], [7, -31, 10, '#1f7a3e'], [0, -39, 10, '#2ea854'], [-3, -42, 5, '#5cd67d']];
+        blobs.forEach(([bx, by, r, c], i) => {
+          ctx.beginPath(); ctx.arc(x + bx, y + by, r, 0, Math.PI * 2);
+          ctx.fillStyle = c; ctx.fill();
+          if (i === 0) { ctx.strokeStyle = '#0c2e18'; ctx.lineWidth = 1.2; ctx.stroke(); }
+        });
+      }
+
+      drawCoffeeStation() {
+        const c = this.coffee;
+        this.drawBox(c.x, c.y, c.w, c.d, 14, '#d39a5b', '#9f6129', '#76431a');
+        const m = this.isoToScreen(c.x + 0.3, c.y + 0.3, 14);
+        this.drawRect(m.x - 5, m.y - 14, 10, 14, '#1f2937');
+        this.drawRect(m.x - 4, m.y - 13, 8, 4, '#475569');
+        this.drawRect(m.x - 3, m.y - 6, 6, 5, '#e5e7eb');
+        this.drawRect(m.x + 2, m.y - 12, 2, 2, Math.floor(this.tick / 20) % 2 ? '#ef4444' : '#7f1d1d');
+        const j = this.isoToScreen(c.x + 0.7, c.y + 0.3, 14);
+        this.drawRect(j.x - 4, j.y - 8, 8, 8, '#e2e8f0');
+        this.drawRect(j.x - 4, j.y - 17, 8, 9, '#7dd3fc');
+        this.drawRect(j.x - 3, j.y - 16, 2, 6, '#bae6fd');
+      }
+
+      drawCrt(x, y, mode, activeHeat) {
+        // mode: 'green' | 'blue'
+        x = Math.round(x); y = Math.round(y);
+        this.drawRect(x - 9, y - 19, 18, 16, '#2a2118');
+        this.drawRect(x - 8, y - 18, 16, 14, '#d9cfb9');
+        this.drawRect(x - 8, y - 18, 16, 2, '#efe6d2');
+        this.drawRect(x - 6, y - 16, 12, 10, mode === 'blue' ? '#0b2a4a' : '#0a2e24');
+        const bright = activeHeat ? '#7dffae' : (mode === 'blue' ? '#5aa9ff' : '#34a56c');
+        const off = activeHeat ? Math.floor(this.tick / 4) % 3 : 0;
+        for (let i = 0; i < 4; i++) {
+          const wdt = 3 + ((i + off) * 5) % 7;
+          this.drawRect(x - 5, y - 15 + i * 2.4, wdt, 1, bright);
+        }
+        if (Math.floor(this.tick / 18) % 2 === 0) this.drawRect(x + 3, y - 7, 2, 1, bright);
+        this.drawRect(x - 3, y - 4, 6, 2, '#b8ab94');
+        this.drawRect(x - 6, y - 2, 12, 2, '#a89c85');
+        if (activeHeat) {
+          this.ctx.fillStyle = 'rgba(125,255,174,0.12)';
+          this.ctx.fillRect(x - 12, y - 22, 24, 22);
+        }
+      }
+
+      drawDeskStation(ag) {
+        const d = this.deskDefs[ag.id];
+        const W = this.deskW, D = this.deskD, H = this.deskH;
+        const hl = this.activeAgent === ag.id || this.selectedAgent === ag.id || this.hoveredTarget === ag.id;
+        this.drawBox(d.x, d.y, W, D, H, hl ? '#ecb87c' : '#d39a5b', '#9f6129', '#76431a');
+
+        // drawers on the +x face
+        this.withFaceX(d.x + W, d.y, H, () => {
+          this.fr(3, 2.5, D * this.tileW * 0.62, H - 5, '#8a5222');
+          this.fr(D * this.tileW * 0.25, H / 2 - 1, 5, 1.6, '#e5c07b');
+        });
+
+        const I = (gx, gy) => this.isoToScreen(d.x + gx, d.y + gy, H);
+        // keyboard
+        const k = I(0.8, 0.12);
+        this.drawRect(k.x - 7, k.y - 3, 14, 4, '#e4e0d4');
+        this.drawRect(k.x - 6, k.y - 2, 12, 1, '#7c7468');
+        // paper pile
+        const pp = [I(0.15, 0.5), I(0.45, 0.5), I(0.45, 0.78), I(0.15, 0.78)];
+        this.poly(pp, '#f8f6ef', '#9a8f7a', 0.7);
+        // mug
+        const mg = I(1.12, 0.6);
+        this.drawRect(mg.x - 2, mg.y - 5, 4, 5, '#ffffff');
+        this.drawRect(mg.x - 2, mg.y - 5, 4, 1, '#6b3e1e');
+        // monitor
+        const mo = I(0.7, 0.5);
+        this.drawCrt(mo.x, mo.y, 'green', this.activeAgent === ag.id);
+        // lamp
+        const lp = I(1.3, 0.25);
+        const ctx = this.ctx;
+        const gl = ctx.createRadialGradient(lp.x, lp.y - 12, 0, lp.x, lp.y - 12, 18);
+        gl.addColorStop(0, 'rgba(255,222,120,0.55)'); gl.addColorStop(1, 'rgba(255,222,120,0)');
+        ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(lp.x, lp.y - 12, 18, 0, Math.PI * 2); ctx.fill();
+        this.drawRect(lp.x - 3, lp.y - 2, 6, 2, '#78350f');
+        this.drawRect(lp.x - 1, lp.y - 11, 2, 9, '#92400e');
+        this.drawRect(lp.x - 5, lp.y - 15, 10, 5, '#f59e0b');
+        this.drawRect(lp.x - 4, lp.y - 11, 8, 1, '#fef08a');
+
+        // name tag
+        const tag = this.isoToScreen(d.x + W / 2, d.y + D, 0);
+        this.drawTag(tag.x, tag.y + 9, ag.name, this.selectedAgent === ag.id);
+      }
+
+      drawTag(cx, y, text, selected) {
+        const ctx = this.ctx;
+        ctx.font = 'bold 6px monospace';
+        ctx.textAlign = 'center';
+        const w = ctx.measureText(text).width + 8;
+        ctx.fillStyle = selected ? 'rgba(30,58,138,0.88)' : 'rgba(20,16,12,0.6)';
+        ctx.fillRect(Math.round(cx - w / 2), Math.round(y - 6), Math.round(w), 9);
+        ctx.fillStyle = selected ? '#fde68a' : '#f5ead6';
+        ctx.fillText(text, Math.round(cx), Math.round(y + 1));
+        ctx.textAlign = 'left';
+      }
+
+      drawChair(gx, gy) {
+        const p = this.isoToScreen(gx, gy);
+        const x = Math.round(p.x), y = Math.round(p.y);
+        this.drawRect(x - 7, y - 2, 14, 2, '#15151c');
+        this.drawRect(x - 7, y - 1, 3, 2, '#0b0b10');
+        this.drawRect(x + 4, y - 1, 3, 2, '#0b0b10');
+        this.drawRect(x - 1, y - 8, 2, 6, '#2b2b36');
+        this.drawRect(x - 9, y - 26, 18, 17, '#1e2130');
+        this.drawRect(x - 8, y - 25, 16, 15, '#3d4360');
+        this.drawRect(x - 8, y - 25, 16, 2, '#5a6286');
+        this.drawRect(x - 8, y - 11, 16, 4, '#2b2f40');
+        this.drawRect(x - 8, y - 11, 16, 1, '#5a6078');
+      }
+
+      drawCeoStation() {
+        const c = this.ceoDesk;
+        const H = 11;
+        const hover = this.hoveredTarget === 'ceo_desk';
+        this.drawChair(c.gx + c.w / 2, c.gy - 0.5);
+        this.drawBox(c.gx, c.gy, c.w, c.d, H, hover ? '#f2b563' : '#c98440', '#8a4e1d', '#633512');
+        this.withFaceX(c.gx + c.w, c.gy, H, () => {
+          this.fr(3, 2.5, c.d * this.tileW * 0.62, H - 5, '#6b3a14');
+          this.fr(c.d * this.tileW * 0.25, H / 2 - 1, 5, 1.6, '#facc15');
+        });
+        const mo = this.isoToScreen(c.gx + 0.8, c.gy + 0.5, H);
+        this.drawCrt(mo.x, mo.y, 'blue', this.ceoPending);
+        const kb = this.isoToScreen(c.gx + 0.9, c.gy + 0.12, H);
+        this.drawRect(kb.x - 7, kb.y - 3, 14, 4, '#e4e0d4');
+        const np = this.isoToScreen(c.gx + 0.3, c.gy + 0.55, H);
+        this.drawRect(np.x - 4, np.y - 3, 8, 3, '#facc15');
+
+        // Crown
+        const p = this.isoToScreen(c.gx + c.w / 2, c.gy + 0.45, 0);
+        const cy = Math.round(p.y - 46 + Math.sin(this.tick * 0.1) * 1.6);
+        const cx = Math.round(p.x);
+        this.drawRect(cx - 7, cy, 14, 5, '#1f1610');
+        this.drawRect(cx - 6, cy + 0.5, 12, 4, '#facc15');
+        this.drawRect(cx - 7, cy - 3, 3, 3, '#facc15');
+        this.drawRect(cx - 1, cy - 4, 3, 4, '#facc15');
+        this.drawRect(cx + 4, cy - 3, 3, 3, '#facc15');
+        this.drawRect(cx - 1, cy + 1, 2, 2, '#ef4444');
+
+        const lbl = this.isoToScreen(c.gx + c.w / 2, c.gy + c.d, 0);
+        this.drawTag(lbl.x, lbl.y + 9, 'YOU (CEO DESK)', hover);
+
+        if (this.ceoPending) {
+          const dots = '.'.repeat(1 + (Math.floor(this.tick / 14) % 3));
+          this.bubbleQueue.push({ x: cx, y: cy - 4, text: dots + ' approve?', kind: 'amber' });
+        } else if (this.stampTimer > 0) {
+          this.bubbleQueue.push({ x: cx, y: cy - 4, text: 'Approved! ✓', kind: 'green' });
+        }
+      }
+
+      // ---------- people ----------
+      drawPerson(ag, hx, hy, opts) {
+        const { seated, front, walkPhase, armsUp, typing, reading, sip } = opts;
+        const c = this.ctx;
+        const px = Math.round(hx);
+        const y = Math.round(hy);
+        const ink = '#1e1b18';
+
+        // legs (standing / walking only)
+        if (!seated) {
+          const sw = Math.round(Math.sin(walkPhase) * 2);
+          this.drawRect(px - 5, y - 1, 10, 9, ink);
+          this.drawRect(px - 4, y - 1, 3.5, 8 + (sw > 0 ? 1 : 0), '#2d3452');
+          this.drawRect(px + 0.5, y - 1, 3.5, 8 + (sw < 0 ? 1 : 0), '#2d3452');
+          this.drawRect(px - 4 - (sw > 0 ? 1 : 0), y + 7, 4.5, 2, '#111827');
+          this.drawRect(px - 0.5 + (sw < 0 ? 1 : 0), y + 7, 4.5, 2, '#111827');
+        }
+
+        // torso
+        this.drawRect(px - 7, y - 13, 14, 14, ink);
+        this.drawRect(px - 6, y - 12, 12, 12, ag.shirtColor);
+        this.drawRect(px - 6, y - 12, 12, 2, 'rgba(255,255,255,0.28)');
+        if (front && ag.tieColor) this.drawRect(px - 1, y - 11, 2.5, 8, ag.tieColor);
+        if (front) {
+          this.drawRect(px - 3, y - 12, 2, 2, '#ffffff');
+          this.drawRect(px + 1, y - 12, 2, 2, '#ffffff');
+        }
+
+        // arms
+        if (armsUp) {
+          const up = Math.floor(this.tick / 6) % 2;
+          this.drawRect(px - 9, y - 18 - up, 3, 9, ag.shirtColor);
+          this.drawRect(px + 6, y - 18 + up, 3, 9, ag.shirtColor);
+          this.drawRect(px - 9, y - 20 - up, 3, 3, ag.skin);
+          this.drawRect(px + 6, y - 20 + up, 3, 3, ag.skin);
+        } else if (seated) {
+          const a = typing ? (Math.floor(this.tick / 3) % 2) : 0;
+          this.drawRect(px - 9, y - 10, 3, 8, ag.shirtColor);
+          this.drawRect(px + 6, y - 10, 3, 8, ag.shirtColor);
+          this.drawRect(px - 9, y - 3 - a, 3, 2.5, ag.skin);
+          this.drawRect(px + 6, y - 3 + a, 3, 2.5, ag.skin);
+        } else {
+          const sw = Math.round(Math.sin(walkPhase) * 2);
+          this.drawRect(px - 9, y - 11 + sw, 3, 9, ag.shirtColor);
+          this.drawRect(px + 6, y - 11 - sw, 3, 9, ag.shirtColor);
+          this.drawRect(px - 9, y - 3 + sw, 3, 2.5, ag.skin);
+          this.drawRect(px + 6, y - 3 - sw, 3, 2.5, ag.skin);
+        }
+        if (sip) {
+          this.drawRect(px + 6, y - 19, 5, 5, ink);
+          this.drawRect(px + 7, y - 18, 3, 3, '#ffffff');
+          this.drawRect(px + 11, y - 18, 1.5, 3, '#ffffff');
+        }
+
+        // head
+        const sway = reading ? Math.round(Math.sin(this.tick * 0.09) * 1) : 0;
+        const hx0 = px + sway;
+        this.drawRect(hx0 - 6, y - 25, 12, 13, ink);
+        this.drawRect(hx0 - 5, y - 24, 10, 11, ag.skin);
+        // hair
+        const hc = ag.hairColor;
+        if (!front) {
+          this.drawRect(hx0 - 5, y - 24, 10, 10, hc);
+        } else if (ag.hairStyle === 'parted') {
+          this.drawRect(hx0 - 6, y - 26, 12, 5, hc);
+          this.drawRect(hx0 - 6, y - 22, 2, 3, hc);
+          this.drawRect(hx0 + 4, y - 22, 2, 3, hc);
+        } else if (ag.hairStyle === 'messy') {
+          this.drawRect(hx0 - 6, y - 27, 12, 6, hc);
+          this.drawRect(hx0 - 4, y - 28, 3, 2, hc);
+          this.drawRect(hx0 + 2, y - 28, 3, 2, hc);
+          this.drawRect(hx0 - 6, y - 22, 2, 3, hc);
+        } else if (ag.hairStyle === 'ponytail') {
+          this.drawRect(hx0 - 6, y - 26, 12, 5, hc);
+          this.drawRect(hx0 - 6, y - 22, 2, 4, hc);
+          this.drawRect(hx0 + 5, y - 22, 4, 9, hc);
+        } else if (ag.hairStyle === 'long') {
+          this.drawRect(hx0 - 6, y - 26, 12, 5, hc);
+          this.drawRect(hx0 - 7, y - 22, 3, 13, hc);
+          this.drawRect(hx0 + 4, y - 22, 3, 13, hc);
+        }
+        if (front) {
+          if (ag.glasses) {
+            this.drawRect(hx0 - 4, y - 19, 3.5, 3, '#0f172a');
+            this.drawRect(hx0 + 0.5, y - 19, 3.5, 3, '#0f172a');
+            this.drawRect(hx0 - 3, y - 18.5, 1.5, 1.5, '#e2e8f0');
+            this.drawRect(hx0 + 1.5, y - 18.5, 1.5, 1.5, '#e2e8f0');
+          } else {
+            this.drawRect(hx0 - 3, y - 18.5, 2, 2, '#0f172a');
+            this.drawRect(hx0 + 1.5, y - 18.5, 2, 2, '#0f172a');
+          }
+          this.drawRect(hx0 - 1.5, y - 15, 3, 1, '#a15a3a');
+        }
+      }
+
+      drawMatrixRain(px, hy) {
+        const cols = 9;
+        for (let i = 0; i < cols; i++) {
+          const x = px - 9 + i * 2.2;
+          const off = (this.tick * 2.4 + i * 13) % 40;
+          for (let j = 0; j < 3; j++) {
+            const yy = hy - 32 + ((off + j * 6) % 40);
+            this.drawRect(x, yy, 1.4, 3, j === 0 ? '#d1fae5' : (j === 1 ? '#4ade80' : '#166534'));
+          }
+        }
+      }
+
+      drawAgent(ag, idx) {
+        const p = this.agentScreen(ag);
+        const isActive = this.activeAgent === ag.id;
+        const celebrating = this.workflowState === 'celebrating';
+        const seated = ag.mode === 'seated';
+        const walking = ag.mode === 'walking' || ag.mode === 'returning';
+        const front = seated ? true : (ag.fx + ag.fy >= 0);
+
+        // soft shadow when standing
+        if (!seated) {
+          this.ctx.fillStyle = 'rgba(0,0,0,0.25)';
+          this.ctx.beginPath(); this.ctx.ellipse(p.x, p.y, 7, 3, 0, 0, Math.PI * 2); this.ctx.fill();
+        }
+
+        let hy = seated ? p.y - 10 : p.y - 9;
+        if (seated && celebrating) hy -= Math.abs(Math.sin(this.tick * 0.22 + idx)) * 3;
+        else if (seated && isActive) hy += Math.sin(this.tick * 0.5) * 0.6;
+        if (walking) hy -= Math.abs(Math.sin(this.tick * 0.3)) * 1.2;
+
+        const alpha = ag.spawnT > 0 ? 0.35 + (1 - ag.spawnT / 42) * 0.65 : 1;
+        this.ctx.save();
+        this.ctx.globalAlpha = alpha;
+        this.drawPerson(ag, p.x, hy, {
+          seated,
+          front,
+          walkPhase: this.tick * 0.3 + idx,
+          armsUp: celebrating && seated,
+          typing: seated && ag.activity === 'typing',
+          reading: seated && ag.activity === 'reading',
+          sip: ag.mode === 'sipping'
+        });
+        this.ctx.restore();
+        if (ag.spawnT > 0) this.drawMatrixRain(p.x, hy);
+
+        // selection arrow
+        if (this.selectedAgent === ag.id && seated) {
+          const by = hy - 36 + Math.sin(this.tick * 0.15) * 2;
+          this.drawRect(p.x - 3, by, 6, 2, '#facc15');
+          this.drawRect(p.x - 2, by + 2, 4, 2, '#facc15');
+          this.drawRect(p.x - 1, by + 4, 2, 2, '#facc15');
+        }
+
+        // speech bubble
+        let text = null, kind = 'white';
+        if (isActive) { text = ag.workSpeech; kind = 'amber'; }
+        else if (celebrating) { text = 'Done ✓'; kind = 'green'; }
+        else if (ag.mode === 'sipping') { text = 'Coffee break ☕'; }
+        else if (this.hoveredTarget === ag.id) { text = ag.idleSpeech; }
+        else if (this.workflowState === 'idle' && seated) {
+          const phase = Math.floor(this.tick / 330) % 2;
+          if (idx % 2 === phase) text = ag.idleSpeech;
+        }
+        if (text) this.bubbleQueue.push({ x: p.x, y: hy - 29, text, kind });
+      }
+
+      drawBubble(b) {
+        const ctx = this.ctx;
+        ctx.font = 'bold 6.5px monospace';
+        const tw = ctx.measureText(b.text).width;
+        const bw = Math.max(40, tw + 12);
+        const bh = 14;
+        const bx = Math.max(4, Math.min(this.vw - bw - 4, Math.round(b.x - bw / 2)));
+        const by = Math.max(3, Math.round(b.y - bh));
+        const fill = b.kind === 'amber' ? '#fde68a' : (b.kind === 'green' ? '#bbf7d0' : '#ffffff');
+        const line = b.kind === 'amber' ? '#b45309' : (b.kind === 'green' ? '#15803d' : '#1e293b');
+
+        const r = 3;
+        ctx.beginPath();
+        ctx.moveTo(bx + r, by);
+        ctx.lineTo(bx + bw - r, by); ctx.quadraticCurveTo(bx + bw, by, bx + bw, by + r);
+        ctx.lineTo(bx + bw, by + bh - r); ctx.quadraticCurveTo(bx + bw, by + bh, bx + bw - r, by + bh);
+        const tx = Math.max(bx + 8, Math.min(bx + bw - 8, Math.round(b.x)));
+        ctx.lineTo(tx + 3, by + bh); ctx.lineTo(tx, by + bh + 4); ctx.lineTo(tx - 3, by + bh);
+        ctx.lineTo(bx + r, by + bh); ctx.quadraticCurveTo(bx, by + bh, bx, by + bh - r);
+        ctx.lineTo(bx, by + r); ctx.quadraticCurveTo(bx, by, bx + r, by);
+        ctx.closePath();
+        ctx.fillStyle = fill; ctx.fill();
+        ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(b.text, bx + 6, by + 9.4);
+      }
+
+      drawPacketAndParticles() {
+        const ctx = this.ctx;
+        if (this.packet.active) {
+          const px = Math.round(this.packet.x);
+          const py = Math.round(this.packet.y - Math.sin(this.tick * 0.4) * 4);
+          this.drawRect(px - 6, py - 5, 12, 9, '#1e293b');
+          this.drawRect(px - 5, py - 4, 10, 7, '#ffffff');
+          this.drawRect(px - 4, py - 3, 8, 1, '#3b82f6');
+          this.drawRect(px - 4, py - 1, 5, 1, '#94a3b8');
+        }
+        this.particles.forEach(p => {
+          const px = Math.round(p.x), py = Math.round(p.y);
+          if (p.type === 'check') {
+            this.drawRect(px - 5, py - 5, 10, 10, '#0f5132');
+            this.drawRect(px - 4, py - 4, 8, 8, '#10b981');
+            ctx.fillStyle = '#ffffff'; ctx.font = 'bold 7px monospace';
+            ctx.fillText('✓', px - 3, py + 2.5);
+          } else if (p.type === 'crown') {
+            this.drawRect(px - 4, py - 2, 8, 5, '#facc15');
+          } else {
+            this.drawRect(px, py, 3, 3, '#60a5fa');
+          }
+        });
+      }
+
+      // ---------- main render ----------
+      render() {
+        const ctx = this.ctx;
+        const v = this.view;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.fillStyle = '#14162b';
+        ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+        ctx.setTransform(v.s, 0, 0, v.s, v.ox, v.oy);
+        ctx.imageSmoothingEnabled = false;
+        ctx.textAlign = 'left';
+        this.bubbleQueue = [];
+
+        this.drawRoom();
+
+        // Depth-sorted scene (back to front)
+        const items = [];
+        this.shelves.forEach(s => items.push({ k: s.x + s.w / 2 + s.y + s.d / 2, draw: () => this.drawShelf(s) }));
+        this.trees.forEach(t => items.push({ k: t.gx + t.gy, draw: () => this.drawTree(t) }));
+        items.push({ k: this.coffee.x + this.coffee.w / 2 + this.coffee.y + this.coffee.d / 2, draw: () => this.drawCoffeeStation() });
+        items.push({ k: this.ceoDesk.gx + this.ceoDesk.w / 2 + this.ceoDesk.gy + this.ceoDesk.d / 2, draw: () => this.drawCeoStation() });
+        this.agents.forEach((ag, idx) => {
+          const d = this.deskDefs[ag.id];
+          const deskKey = d.x + this.deskW / 2 + d.y + this.deskD / 2;
+          items.push({ k: ag.seatGx + ag.seatGy - 0.01, draw: () => this.drawChair(ag.seatGx, ag.seatGy) });
+          items.push({ k: deskKey, draw: () => this.drawDeskStation(ag) });
+          const seated = ag.mode === 'seated';
+          items.push({ k: seated ? ag.seatGx + ag.seatGy : ag.gx + ag.gy + 0.25, draw: () => this.drawAgent(ag, idx) });
+        });
+        items.sort((a, b) => a.k - b.k);
+        items.forEach(it => it.draw());
+
+        this.drawPacketAndParticles();
+        this.bubbleQueue.forEach(b => this.drawBubble(b));
+
+        // Cozy vignette
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        const cw = this.canvas.width, ch = this.canvas.height;
+        const g = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.35, cw / 2, ch / 2, Math.max(cw, ch) * 0.65);
+        g.addColorStop(0, 'rgba(10,10,28,0)');
+        g.addColorStop(1, 'rgba(10,10,28,0.5)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, cw, ch);
+      }
+
+      loop() {
+        this.update();
+        this.render();
+        requestAnimationFrame(() => this.loop());
+      }
+    }
       constructor(canvasId) {
         this.canvas = document.getElementById(canvasId);
         this.ctx = this.canvas.getContext('2d');
